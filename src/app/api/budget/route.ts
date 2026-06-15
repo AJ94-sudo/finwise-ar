@@ -1,0 +1,128 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { db } from '@/db';
+import { budgetAllocations, incomeSources, debts, projectsFunds } from '@/db/schema';
+import { eq, and } from 'drizzle-orm';
+
+function computeEffectiveSalary(src: typeof incomeSources.$inferSelect): number {
+  const now = new Date();
+  const currentMonth = now.getMonth() + 1;
+  if (src.bonusMonth && src.bonusMonth === currentMonth && src.bonusPct) {
+    return src.baseSalary * (1 + src.bonusPct / 100);
+  }
+  return src.baseSalary;
+}
+
+export async function GET(req: NextRequest) {
+  try {
+    const { searchParams } = new URL(req.url);
+    const now = new Date();
+    const month = Number(searchParams.get('month') || now.getMonth() + 1);
+    const year = Number(searchParams.get('year') || now.getFullYear());
+
+    const [allIncome, allDebts, allFunds, allocations] = await Promise.all([
+      db.select().from(incomeSources).all(),
+      db.select().from(debts).all(),
+      db.select().from(projectsFunds).all(),
+      db.select().from(budgetAllocations)
+        .where(and(eq(budgetAllocations.month, month), eq(budgetAllocations.year, year)))
+        .all(),
+    ]);
+
+    const totalIncome = allIncome
+      .filter(s => s.isActive)
+      .reduce((sum, s) => sum + computeEffectiveSalary(s), 0);
+
+    const totalDebtPayments = allDebts
+      .filter(d => d.type === 'loan' && d.monthlyPayment)
+      .reduce((sum, d) => sum + (d.monthlyPayment ?? 0), 0);
+
+    const totalFundContribs = allFunds
+      .reduce((sum, f) => sum + (f.monthlyContrib ?? 0), 0);
+
+    const totalAllocated = allocations.reduce((sum, a) => sum + a.allocated, 0);
+    const totalSpent = allocations.reduce((sum, a) => sum + a.spent, 0);
+
+    const netAvailable = totalIncome - totalDebtPayments - totalFundContribs;
+    const remaining = netAvailable - totalAllocated;
+
+    // صافي الثروة
+    const totalAssets = allFunds.reduce((sum, f) => sum + (f.currentAmount ?? 0), 0);
+    const totalLiabilities = allDebts
+      .filter(d => d.type === 'loan')
+      .reduce((sum, d) => {
+        if (!d.principal || !d.termMonths || !d.remainingMonths) return sum;
+        const paidMonths = d.termMonths - d.remainingMonths;
+        if (!d.monthlyPayment || !d.interestRate) return sum + d.principal;
+        const r = d.interestRate / 100 / 12;
+        const n = d.termMonths;
+        const outstanding = r === 0
+          ? d.principal - (paidMonths * d.monthlyPayment)
+          : d.monthlyPayment * (1 - Math.pow(1 + r, -(n - paidMonths))) / r;
+        return sum + Math.max(0, outstanding);
+      }, 0)
+      + allDebts.filter(d => d.type === 'credit').reduce((sum, d) => sum + (d.currentBalance ?? 0), 0);
+
+    return NextResponse.json({
+      month, year,
+      totalIncome,
+      totalDebtPayments,
+      totalFundContribs,
+      netAvailable,
+      totalAllocated,
+      totalSpent,
+      remaining,
+      netWorth: totalAssets - totalLiabilities,
+      totalAssets,
+      totalLiabilities,
+      allocations,
+    });
+  } catch (e) {
+    return NextResponse.json({ error: 'فشل جلب البيانات' }, { status: 500 });
+  }
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const body = await req.json();
+    const { month, year, category, categoryType, allocated, spent } = body;
+    if (!month || !year || !category) {
+      return NextResponse.json({ error: 'الشهر والسنة والفئة مطلوبة' }, { status: 400 });
+    }
+    const result = db.insert(budgetAllocations).values({
+      month: Number(month), year: Number(year),
+      category, categoryType: categoryType || 'expense',
+      allocated: Number(allocated) || 0,
+      spent: Number(spent) || 0,
+    }).returning().get();
+    return NextResponse.json(result, { status: 201 });
+  } catch (e) {
+    return NextResponse.json({ error: 'فشل الإضافة' }, { status: 500 });
+  }
+}
+
+export async function PUT(req: NextRequest) {
+  try {
+    const body = await req.json();
+    const { id, category, categoryType, allocated, spent } = body;
+    if (!id) return NextResponse.json({ error: 'المعرف مطلوب' }, { status: 400 });
+    const result = db.update(budgetAllocations)
+      .set({ category, categoryType, allocated: Number(allocated), spent: Number(spent) })
+      .where(eq(budgetAllocations.id, Number(id)))
+      .returning().get();
+    return NextResponse.json(result);
+  } catch (e) {
+    return NextResponse.json({ error: 'فشل التعديل' }, { status: 500 });
+  }
+}
+
+export async function DELETE(req: NextRequest) {
+  try {
+    const { searchParams } = new URL(req.url);
+    const id = searchParams.get('id');
+    if (!id) return NextResponse.json({ error: 'المعرف مطلوب' }, { status: 400 });
+    db.delete(budgetAllocations).where(eq(budgetAllocations.id, Number(id))).run();
+    return NextResponse.json({ success: true });
+  } catch (e) {
+    return NextResponse.json({ error: 'فشل الحذف' }, { status: 500 });
+  }
+}

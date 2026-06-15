@@ -1,0 +1,52 @@
+import { NextRequest, NextResponse } from 'next/server';
+import bcrypt from 'bcryptjs';
+import { db } from '@/db';
+import { users } from '@/db/schema';
+import { eq } from 'drizzle-orm';
+import { signToken, getSessionCookieOptions, PLAN_LABELS } from '@/lib/auth';
+
+export async function POST(req: NextRequest) {
+  try {
+    const { email, name, password } = await req.json();
+
+    if (!email || !name || !password)
+      return NextResponse.json({ error: 'جميع الحقول مطلوبة' }, { status: 400 });
+
+    if (password.length < 8)
+      return NextResponse.json({ error: 'كلمة المرور يجب أن تكون 8 أحرف على الأقل' }, { status: 400 });
+
+    // Check email exists
+    const existing = await db.select().from(users).where(eq(users.email, email.toLowerCase())).get();
+    if (existing)
+      return NextResponse.json({ error: 'البريد الإلكتروني مسجّل مسبقاً' }, { status: 409 });
+
+    // Hash password
+    const passwordHash = await bcrypt.hash(password, 12);
+
+    // Trial: 14 days pro
+    const trialEndsAt = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString();
+
+    // Create user
+    const result = await db.insert(users).values({
+      email: email.toLowerCase(),
+      name: name.trim(),
+      passwordHash,
+      plan: 'free',
+      trialEndsAt,
+    }).returning().get();
+
+    // Create JWT
+    const token = await signToken({ userId: result.id, email: result.email, plan: result.plan });
+
+    const res = NextResponse.json({
+      user: { id: result.id, email: result.email, name: result.name, plan: result.plan, trialEndsAt, planLabel: PLAN_LABELS['pro'].ar },
+      message: 'تم إنشاء الحساب بنجاح! تجربة مجانية 14 يوماً',
+    });
+
+    res.cookies.set({ ...getSessionCookieOptions(), value: token });
+    return res;
+  } catch (e) {
+    console.error('[register]', e);
+    return NextResponse.json({ error: 'خطأ في الخادم' }, { status: 500 });
+  }
+}

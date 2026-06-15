@@ -1,0 +1,94 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { db } from '@/db';
+import { projectsFunds } from '@/db/schema';
+import { eq } from 'drizzle-orm';
+
+function calcProgress(current: number, target: number): number {
+  if (!target || target === 0) return 0;
+  return Math.min(100, Math.round((current / target) * 100));
+}
+
+function calcMonthsRemaining(targetDate: string | null): number | null {
+  if (!targetDate) return null;
+  const now = new Date();
+  const target = new Date(targetDate);
+  const months = (target.getFullYear() - now.getFullYear()) * 12 + (target.getMonth() - now.getMonth());
+  return Math.max(0, months);
+}
+
+function calcRequiredMonthly(remaining: number, monthsLeft: number | null): number | null {
+  if (!monthsLeft || monthsLeft === 0) return null;
+  return Math.ceil(remaining / monthsLeft);
+}
+
+export async function GET() {
+  try {
+    const rows = db.select().from(projectsFunds).all();
+    const data = rows.map(r => {
+      const progress = calcProgress(r.currentAmount ?? 0, r.targetAmount);
+      const remaining = r.targetAmount - (r.currentAmount ?? 0);
+      const monthsLeft = calcMonthsRemaining(r.targetDate);
+      return {
+        ...r,
+        progress,
+        remaining: Math.max(0, remaining),
+        monthsLeft,
+        requiredMonthly: calcRequiredMonthly(remaining, monthsLeft),
+        isCompleted: progress >= 100,
+      };
+    });
+    return NextResponse.json(data);
+  } catch (e) {
+    return NextResponse.json({ error: 'فشل جلب البيانات' }, { status: 500 });
+  }
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const body = await req.json();
+    const { name, type, targetAmount, currentAmount, monthlyContrib, targetDate, description, owner, color } = body;
+    if (!name || !type || !targetAmount) {
+      return NextResponse.json({ error: 'الاسم والنوع والهدف مطلوبة' }, { status: 400 });
+    }
+    const result = db.insert(projectsFunds).values({
+      name, type,
+      targetAmount: Number(targetAmount),
+      currentAmount: currentAmount ? Number(currentAmount) : 0,
+      monthlyContrib: monthlyContrib ? Number(monthlyContrib) : 0,
+      targetDate: targetDate || null,
+      description: description || null,
+      owner: owner || null,
+      color: color || '#6366f1',
+    }).returning().get();
+    return NextResponse.json(result, { status: 201 });
+  } catch (e) {
+    return NextResponse.json({ error: 'فشل الإضافة' }, { status: 500 });
+  }
+}
+
+export async function PUT(req: NextRequest) {
+  try {
+    const body = await req.json();
+    const { id, ...fields } = body;
+    if (!id) return NextResponse.json({ error: 'المعرف مطلوب' }, { status: 400 });
+    if (fields.targetAmount) fields.targetAmount = Number(fields.targetAmount);
+    if (fields.currentAmount !== undefined) fields.currentAmount = Number(fields.currentAmount);
+    if (fields.monthlyContrib !== undefined) fields.monthlyContrib = Number(fields.monthlyContrib);
+    const result = db.update(projectsFunds).set(fields).where(eq(projectsFunds.id, Number(id))).returning().get();
+    return NextResponse.json(result);
+  } catch (e) {
+    return NextResponse.json({ error: 'فشل التعديل' }, { status: 500 });
+  }
+}
+
+export async function DELETE(req: NextRequest) {
+  try {
+    const { searchParams } = new URL(req.url);
+    const id = searchParams.get('id');
+    if (!id) return NextResponse.json({ error: 'المعرف مطلوب' }, { status: 400 });
+    db.delete(projectsFunds).where(eq(projectsFunds.id, Number(id))).run();
+    return NextResponse.json({ success: true });
+  } catch (e) {
+    return NextResponse.json({ error: 'فشل الحذف' }, { status: 500 });
+  }
+}
