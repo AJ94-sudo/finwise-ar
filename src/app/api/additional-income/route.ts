@@ -32,7 +32,7 @@ function enrichItem(item: typeof additionalIncome.$inferSelect) {
 
 export async function GET() {
   try {
-    const rows = db.select().from(additionalIncome).all();
+    const rows = await db.select().from(additionalIncome).all();
     return NextResponse.json(rows.map(enrichItem));
   } catch (e) {
     return NextResponse.json({ error: 'فشل جلب البيانات' }, { status: 500 });
@@ -45,7 +45,7 @@ export async function POST(req: NextRequest) {
     if (!name || !type || !amount) {
       return NextResponse.json({ error: 'الاسم والنوع والمبلغ مطلوبة' }, { status: 400 });
     }
-    const result = db.insert(additionalIncome).values({
+    const result = await db.insert(additionalIncome).values({
       name,
       type,
       amount: Number(amount),
@@ -62,7 +62,7 @@ export async function PUT(req: NextRequest) {
   try {
     const { id, name, type, amount, frequency, notes, isActive } = await req.json();
     if (!id) return NextResponse.json({ error: 'المعرف مطلوب' }, { status: 400 });
-    const result = db.update(additionalIncome).set({
+    const result = await db.update(additionalIncome).set({
       name, type,
       amount: Number(amount),
       frequency: frequency ?? 'monthly',
@@ -80,7 +80,7 @@ export async function DELETE(req: NextRequest) {
     const { searchParams } = new URL(req.url);
     const id = searchParams.get('id');
     if (!id) return NextResponse.json({ error: 'المعرف مطلوب' }, { status: 400 });
-    db.delete(additionalIncome).where(eq(additionalIncome.id, Number(id))).run();
+    await db.delete(additionalIncome).where(eq(additionalIncome.id, Number(id))).run();
     return NextResponse.json({ success: true });
   } catch (e) {
     return NextResponse.json({ error: 'فشل الحذف' }, { status: 500 });

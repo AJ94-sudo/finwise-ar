@@ -26,7 +26,7 @@ function creditUtilization(balance: number, limit: number): number {
 
 export async function GET() {
   try {
-    const rows = db.select().from(debts).all();
+    const rows = await db.select().from(debts).all();
     const data = rows.map(d => ({
       ...d,
       endDate: d.startDate && d.termMonths
@@ -58,7 +58,7 @@ export async function POST(req: NextRequest) {
       monthlyPayment = Math.round(calcPMT(Number(principal), Number(interestRate), Number(termMonths)) * 100) / 100;
     }
 
-    const result = db.insert(debts).values({
+    const result = await db.insert(debts).values({
       name, type,
       principal: principal ? Number(principal) : null,
       monthlyPayment,
@@ -90,7 +90,7 @@ export async function PUT(req: NextRequest) {
       ) / 100;
     }
 
-    const result = db.update(debts)
+    const result = await db.update(debts)
       .set(fields)
       .where(eq(debts.id, Number(id)))
       .returning().get();
@@ -105,7 +105,7 @@ export async function DELETE(req: NextRequest) {
     const { searchParams } = new URL(req.url);
     const id = searchParams.get('id');
     if (!id) return NextResponse.json({ error: 'المعرف مطلوب' }, { status: 400 });
-    db.delete(debts).where(eq(debts.id, Number(id))).run();
+    await db.delete(debts).where(eq(debts.id, Number(id))).run();
     return NextResponse.json({ success: true });
   } catch (e) {
     return NextResponse.json({ error: 'فشل الحذف' }, { status: 500 });

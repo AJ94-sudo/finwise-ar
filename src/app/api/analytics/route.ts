@@ -133,11 +133,11 @@ export async function GET(req: NextRequest) {
     const year = now.getFullYear();
 
     const [allIncome, allAdditional, allDebts, allFunds, allocations] = await Promise.all([
-      db.select().from(incomeSources).all(),
-      db.select().from(additionalIncome).all(),
-      db.select().from(debts).all(),
-      db.select().from(projectsFunds).all(),
-      db.select().from(budgetAllocations).all(),
+      await db.select().from(incomeSources).all(),
+      await db.select().from(additionalIncome).all(),
+      await db.select().from(debts).all(),
+      await db.select().from(projectsFunds).all(),
+      await db.select().from(budgetAllocations).all(),
     ]);
 
     // ── Income ────────────────────────────────────────────────────────────────

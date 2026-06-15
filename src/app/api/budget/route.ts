@@ -20,10 +20,10 @@ export async function GET(req: NextRequest) {
     const year = Number(searchParams.get('year') || now.getFullYear());
 
     const [allIncome, allDebts, allFunds, allocations] = await Promise.all([
-      db.select().from(incomeSources).all(),
-      db.select().from(debts).all(),
-      db.select().from(projectsFunds).all(),
-      db.select().from(budgetAllocations)
+      await db.select().from(incomeSources).all(),
+      await db.select().from(debts).all(),
+      await db.select().from(projectsFunds).all(),
+      await db.select().from(budgetAllocations)
         .where(and(eq(budgetAllocations.month, month), eq(budgetAllocations.year, year)))
         .all(),
     ]);
@@ -88,7 +88,7 @@ export async function POST(req: NextRequest) {
     if (!month || !year || !category) {
       return NextResponse.json({ error: 'الشهر والسنة والفئة مطلوبة' }, { status: 400 });
     }
-    const result = db.insert(budgetAllocations).values({
+    const result = await db.insert(budgetAllocations).values({
       month: Number(month), year: Number(year),
       category, categoryType: categoryType || 'expense',
       allocated: Number(allocated) || 0,
@@ -105,7 +105,7 @@ export async function PUT(req: NextRequest) {
     const body = await req.json();
     const { id, category, categoryType, allocated, spent } = body;
     if (!id) return NextResponse.json({ error: 'المعرف مطلوب' }, { status: 400 });
-    const result = db.update(budgetAllocations)
+    const result = await db.update(budgetAllocations)
       .set({ category, categoryType, allocated: Number(allocated), spent: Number(spent) })
       .where(eq(budgetAllocations.id, Number(id)))
       .returning().get();
@@ -120,7 +120,7 @@ export async function DELETE(req: NextRequest) {
     const { searchParams } = new URL(req.url);
     const id = searchParams.get('id');
     if (!id) return NextResponse.json({ error: 'المعرف مطلوب' }, { status: 400 });
-    db.delete(budgetAllocations).where(eq(budgetAllocations.id, Number(id))).run();
+    await db.delete(budgetAllocations).where(eq(budgetAllocations.id, Number(id))).run();
     return NextResponse.json({ success: true });
   } catch (e) {
     return NextResponse.json({ error: 'فشل الحذف' }, { status: 500 });

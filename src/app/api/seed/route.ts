@@ -10,36 +10,36 @@ import { debts, projectsFunds, budgetAllocations } from '@/db/schema';
 export async function POST() {
   try {
     // مسح بيانات المشاريع والميزانية فقط — الدخل يُدخله المستخدم بنفسه
-    db.delete(budgetAllocations).run();
-    db.delete(projectsFunds).run();
-    db.delete(debts).run();
+    await db.delete(budgetAllocations).run();
+    await db.delete(projectsFunds).run();
+    await db.delete(debts).run();
     // ملاحظة: income_sources لا تُمسح — المستخدم يدخل بياناته الحقيقية
 
-    db.insert(debts).values({
+    await db.insert(debts).values({
       name: 'تمويل السيارة', type: 'loan',
       principal: 80000, monthlyPayment: 1595,
       interestRate: 6, startDate: '2024-01-01',
       termMonths: 60, remainingMonths: 43,
     }).run();
 
-    db.insert(debts).values({
+    await db.insert(debts).values({
       name: 'بطاقة الراجحي', type: 'credit',
       creditLimit: 15000, currentBalance: 3200, dueDay: 5,
     }).run();
 
-    db.insert(projectsFunds).values({
+    await db.insert(projectsFunds).values({
       name: 'بناء المنزل على أرض الوالد', type: 'project',
       targetAmount: 350000, currentAmount: 42000, monthlyContrib: 5000,
       targetDate: '2029-12-31', color: '#f59e0b',
     }).run();
 
-    db.insert(projectsFunds).values({
+    await db.insert(projectsFunds).values({
       name: 'صندوق تعليم سما', type: 'fund',
       targetAmount: 120000, currentAmount: 18500, monthlyContrib: 1500,
       targetDate: '2032-09-01', owner: 'سما', color: '#8b5cf6',
     }).run();
 
-    db.insert(projectsFunds).values({
+    await db.insert(projectsFunds).values({
       name: 'صندوق تعليم ديم', type: 'fund',
       targetAmount: 120000, currentAmount: 9200, monthlyContrib: 1500,
       targetDate: '2034-09-01', owner: 'ديم', color: '#ec4899',
@@ -58,7 +58,7 @@ export async function POST() {
       { category: 'ملابس ومتفرقات',     categoryType: 'expense', allocated: 400,  spent: 0,    month: m, year: y },
       { category: 'طوارئ احتياطي',      categoryType: 'saving',  allocated: 1000, spent: 0,    month: m, year: y },
     ];
-    db.insert(budgetAllocations).values(budget).run();
+    await db.insert(budgetAllocations).values(budget).run();
 
     return NextResponse.json({ success: true, message: 'تمت إعادة تهيئة البيانات بنجاح' });
   } catch (e) {

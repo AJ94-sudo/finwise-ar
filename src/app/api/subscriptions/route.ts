@@ -22,7 +22,7 @@ export async function GET() {
   if (!userId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
   try {
-    const data = db.select().from(subscriptions).where(eq(subscriptions.userId, userId)).all();
+    const data = await db.select().from(subscriptions).where(eq(subscriptions.userId, userId)).all();
     return NextResponse.json(data);
   } catch (error) {
     return NextResponse.json({ error: String(error) }, { status: 500 });
@@ -35,7 +35,7 @@ export async function POST(req: Request) {
 
   try {
     const body = await req.json();
-    const result = db.insert(subscriptions).values({
+    const result = await db.insert(subscriptions).values({
       userId,
       name: body.name,
       amount: Number(body.amount),
@@ -61,8 +61,8 @@ export async function DELETE(req: Request) {
     if (!idStr) return NextResponse.json({ error: 'Missing ID' }, { status: 400 });
 
     const id = parseInt(idStr);
-    const result = db.delete(subscriptions).where(and(eq(subscriptions.id, id), eq(subscriptions.userId, userId))).run();
-    return NextResponse.json({ success: true, changes: result.changes });
+    const result = await db.delete(subscriptions).where(and(eq(subscriptions.id, id), eq(subscriptions.userId, userId))).run();
+    return NextResponse.json({ success: true, changes: result.rowsAffected });
   } catch (error) {
     return NextResponse.json({ error: String(error) }, { status: 500 });
   }

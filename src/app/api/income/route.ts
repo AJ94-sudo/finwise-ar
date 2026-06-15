@@ -44,7 +44,7 @@ function enrichSource(src: typeof incomeSources.$inferSelect) {
 
 export async function GET() {
   try {
-    const rows = db.select().from(incomeSources).all();
+    const rows = await db.select().from(incomeSources).all();
     return NextResponse.json(rows.map(enrichSource));
   } catch (e) {
     return NextResponse.json({ error: 'فشل جلب البيانات' }, { status: 500 });
@@ -68,7 +68,7 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    const result = db.insert(incomeSources).values({
+    const result = await db.insert(incomeSources).values({
       name,
       baseSalary: finalSalary,
       bonusMonth: bonusMonth ? Number(bonusMonth) : null,
@@ -100,7 +100,7 @@ export async function PUT(req: NextRequest) {
       }
     }
 
-    const result = db.update(incomeSources).set({
+    const result = await db.update(incomeSources).set({
       name,
       baseSalary: finalSalary,
       bonusMonth: bonusMonth ? Number(bonusMonth) : null,
@@ -123,7 +123,7 @@ export async function DELETE(req: NextRequest) {
     const { searchParams } = new URL(req.url);
     const id = searchParams.get('id');
     if (!id) return NextResponse.json({ error: 'المعرف مطلوب' }, { status: 400 });
-    db.delete(incomeSources).where(eq(incomeSources.id, Number(id))).run();
+    await db.delete(incomeSources).where(eq(incomeSources.id, Number(id))).run();
     return NextResponse.json({ success: true });
   } catch (e) {
     return NextResponse.json({ error: 'فشل الحذف' }, { status: 500 });

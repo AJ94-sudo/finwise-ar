@@ -23,7 +23,7 @@ function calcRequiredMonthly(remaining: number, monthsLeft: number | null): numb
 
 export async function GET() {
   try {
-    const rows = db.select().from(projectsFunds).all();
+    const rows = await db.select().from(projectsFunds).all();
     const data = rows.map(r => {
       const progress = calcProgress(r.currentAmount ?? 0, r.targetAmount);
       const remaining = r.targetAmount - (r.currentAmount ?? 0);
@@ -50,7 +50,7 @@ export async function POST(req: NextRequest) {
     if (!name || !type || !targetAmount) {
       return NextResponse.json({ error: 'الاسم والنوع والهدف مطلوبة' }, { status: 400 });
     }
-    const result = db.insert(projectsFunds).values({
+    const result = await db.insert(projectsFunds).values({
       name, type,
       targetAmount: Number(targetAmount),
       currentAmount: currentAmount ? Number(currentAmount) : 0,
@@ -74,7 +74,7 @@ export async function PUT(req: NextRequest) {
     if (fields.targetAmount) fields.targetAmount = Number(fields.targetAmount);
     if (fields.currentAmount !== undefined) fields.currentAmount = Number(fields.currentAmount);
     if (fields.monthlyContrib !== undefined) fields.monthlyContrib = Number(fields.monthlyContrib);
-    const result = db.update(projectsFunds).set(fields).where(eq(projectsFunds.id, Number(id))).returning().get();
+    const result = await db.update(projectsFunds).set(fields).where(eq(projectsFunds.id, Number(id))).returning().get();
     return NextResponse.json(result);
   } catch (e) {
     return NextResponse.json({ error: 'فشل التعديل' }, { status: 500 });
@@ -86,7 +86,7 @@ export async function DELETE(req: NextRequest) {
     const { searchParams } = new URL(req.url);
     const id = searchParams.get('id');
     if (!id) return NextResponse.json({ error: 'المعرف مطلوب' }, { status: 400 });
-    db.delete(projectsFunds).where(eq(projectsFunds.id, Number(id))).run();
+    await db.delete(projectsFunds).where(eq(projectsFunds.id, Number(id))).run();
     return NextResponse.json({ success: true });
   } catch (e) {
     return NextResponse.json({ error: 'فشل الحذف' }, { status: 500 });

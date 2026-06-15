@@ -25,9 +25,9 @@ export async function POST(req: Request) {
     const msg = message.toLowerCase();
 
     // Fetch user context
-    const incomes = db.select().from(incomeSources).where(eq(incomeSources.userId, userId)).all();
-    const allDebts = db.select().from(debts).where(eq(debts.userId, userId)).all();
-    const subs = db.select().from(subscriptions).where(eq(subscriptions.userId, userId)).all();
+    const incomes = await db.select().from(incomeSources).where(eq(incomeSources.userId, userId)).all();
+    const allDebts = await db.select().from(debts).where(eq(debts.userId, userId)).all();
+    const subs = await db.select().from(subscriptions).where(eq(subscriptions.userId, userId)).all();
     
     const totalIncome = incomes.reduce((sum, inc) => sum + inc.baseSalary + (inc.allowances || 0), 0);
     const totalDebts = allDebts.reduce((sum, d) => sum + (d.currentBalance || 0), 0);
