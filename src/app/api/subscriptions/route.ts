@@ -6,7 +6,8 @@ import { cookies } from 'next/headers';
 
 // Helper to get userId from the authenticated session (mocked logic based on existing setup)
 async function getUserId() {
-  const token = cookies().get('fw_session')?.value;
+  const cookieStore = await cookies();
+  const token = cookieStore.get('fw_session')?.value;
   if (!token) return null;
   try {
     const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
