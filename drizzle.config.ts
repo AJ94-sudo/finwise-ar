@@ -1,10 +1,13 @@
 import type { Config } from 'drizzle-kit';
+import * as dotenv from 'dotenv';
+dotenv.config({ path: '.env.local' });
 
 export default {
   schema: './src/db/schema.ts',
   out: './drizzle',
-  dialect: 'sqlite',
+  dialect: 'turso',
   dbCredentials: {
-    url: './finwise.db',
+    url: process.env.TURSO_DATABASE_URL || 'file:./finwise.db',
+    authToken: process.env.TURSO_AUTH_TOKEN,
   },
 } satisfies Config;
