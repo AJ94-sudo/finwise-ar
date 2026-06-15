@@ -63,7 +63,7 @@ export async function POST(req: Request) {
 
     // Call Gemini
     const genAI = new GoogleGenerativeAI(apiKey);
-    const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+    const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash-latest' });
 
     const chat = model.startChat({
       history: [
@@ -78,7 +78,21 @@ export async function POST(req: Request) {
       ],
     });
 
-    const result = await chat.sendMessage(message);
+    let result;
+    try {
+      result = await chat.sendMessage(message);
+    } catch (modelError: any) {
+      console.warn('Gemini 1.5 failed, falling back to gemini-pro:', modelError);
+      const fallbackModel = genAI.getGenerativeModel({ model: 'gemini-pro' });
+      const fallbackChat = fallbackModel.startChat({
+        history: [
+          { role: 'user', parts: [{ text: systemPrompt }] },
+          { role: 'model', parts: [{ text: 'علم، سألتزم بهذه البيانات.' }] },
+        ],
+      });
+      result = await fallbackChat.sendMessage(message);
+    }
+
     const reply = result.response.text();
 
     return NextResponse.json({ reply });
