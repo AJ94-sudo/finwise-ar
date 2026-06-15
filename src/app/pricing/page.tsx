@@ -88,7 +88,7 @@ export default function PricingPage() {
         </div>
 
         {/* Plans Grid */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1.25rem', alignItems: 'start' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.25rem', alignItems: 'start' }}>
           {PLANS.map((plan, i) => {
             const Icon = plan.icon;
             const isPro = i === 1;

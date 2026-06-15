@@ -64,7 +64,7 @@ export default function ProjectsPage() {
       </div>
 
       {/* Summary — 3-col stat grid */}
-      <div style={{ display:'grid', gridTemplateColumns:'repeat(3,1fr)', gap:'1rem', width:'100%' }}>
+      <div style={{ display:'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap:'1rem', width:'100%' }}>
         {[
           { label:'إجمالي المُجمَّع', value: SAR(totalCurrent), sub:`من أصل ${SAR(totalTarget)}`, color:'#34d399' },
           { label:'التزامات شهرية',   value: SAR(totalMonthly), sub:`موزّعة على ${items.length} بند`, color:'#6366f1' },

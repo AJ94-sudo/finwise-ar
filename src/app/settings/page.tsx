@@ -88,7 +88,7 @@ export default function SettingsPage() {
         </div>
       </header>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: '2rem', alignItems: 'start' }}>
+      <div className="grid-1-2" style={{ gap: '2rem', alignItems: 'start' }}>
         
         {/* Left Column: Preferences */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
@@ -147,7 +147,7 @@ export default function SettingsPage() {
 
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
             
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1rem' }}>
               <div className="form-group">
                 <label>الاسم الكامل</label>
                 <input required type="text" name="name" value={formData.name} onChange={handleChange} />
@@ -168,7 +168,7 @@ export default function SettingsPage() {
               <input type="password" name="currentPassword" value={formData.currentPassword} onChange={handleChange} placeholder="••••••••" />
             </div>
             
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1rem' }}>
               <div className="form-group">
                 <label>كلمة المرور الجديدة</label>
                 <input type="password" name="newPassword" value={formData.newPassword} onChange={handleChange} placeholder="••••••••" />

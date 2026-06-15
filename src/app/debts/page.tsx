@@ -62,7 +62,7 @@ export default function DebtsPage() {
       </div>
 
       {/* Summary — 3-col stat grid */}
-      <div style={{ display:'grid', gridTemplateColumns:'repeat(3,1fr)', gap:'1rem', width:'100%' }}>
+      <div style={{ display:'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap:'1rem', width:'100%' }}>
         {[
           { label:'إجمالي الأقساط الشهرية', value: SAR(totalMonthly), sub: `${loans.length} قروض نشطة`, color:'#f43f5e' },
           { label:'رصيد البطاقات', value: SAR(totalCredit), sub: `${credits.length} بطاقة`, color:'#fbbf24' },

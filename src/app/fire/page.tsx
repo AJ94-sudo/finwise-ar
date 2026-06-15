@@ -91,7 +91,7 @@ export default function FirePage() {
         </div>
       </header>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 3fr', gap: '1.5rem', alignItems: 'start' }}>
+      <div className="grid-1-3" style={{ gap: '1.5rem', alignItems: 'start' }}>
         
         {/* Left Column: Inputs */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
@@ -161,7 +161,7 @@ export default function FirePage() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
           
           {/* Summary Cards */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1rem' }}>
             <div className="card" style={{ borderTop: '3px solid var(--accent)' }}>
               <div className="text-muted" style={{ fontSize: '0.8rem', marginBottom: '0.5rem' }}>رقم الاستقلال المالي (FIRE Number)</div>
               <div style={{ fontSize: '1.75rem', fontWeight: 800 }}>{results.fireNumber.toLocaleString(undefined, {maximumFractionDigits: 0})} <span style={{ fontSize: '1rem' }}>ر.س</span></div>

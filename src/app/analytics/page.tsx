@@ -91,7 +91,7 @@ export default function AnalyticsPage() {
       </div>
 
       {/* Top KPIs */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: '1rem', width: '100%' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1rem', width: '100%' }}>
         {[
           { label: 'الدخل الشهري الصافي', value: SAR(overview.totalIncome), color: '#6366f1', sub: 'إجمالي المصادر' },
           { label: 'صافي الثروة', value: SAR(overview.netWorth), color: overview.netWorth >= 0 ? '#34d399' : '#f43f5e', sub: 'أصول ناقص ديون' },
@@ -107,7 +107,7 @@ export default function AnalyticsPage() {
       </div>
 
       {/* Health Score + FIRE side by side */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.25rem', width: '100%' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.25rem', width: '100%' }}>
 
         {/* Health Score */}
         <SectionCard title="درجة الصحة المالية" icon={<Shield size={16} style={{ color: health.color }} />}>
@@ -198,7 +198,7 @@ export default function AnalyticsPage() {
       </SectionCard>
 
       {/* Budget Trend + Snowball side by side */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.25rem', width: '100%' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.25rem', width: '100%' }}>
 
         {/* Budget Trend */}
         <SectionCard title="اتجاه الميزانية (6 أشهر)" icon={<BarChart3 size={16} style={{ color: '#60a5fa' }} />}>
@@ -226,7 +226,7 @@ export default function AnalyticsPage() {
           ) : (
             <>
               {/* Summary */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '0.5rem', marginBottom: '1rem' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '0.5rem', marginBottom: '1rem' }}>
                 {[
                   { label: 'تاريخ الخلاص', value: debtsData.debtFreeDate || '—', color: '#34d399' },
                   { label: 'فوائد مدفوعة', value: SAR(debtsData.snowball.totalInterest), color: '#f43f5e' },

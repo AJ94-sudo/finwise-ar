@@ -505,7 +505,7 @@ export default function IncomePage() {
                 {monthlyAdd > 0 && <> + {SAR2(monthlyAdd)} دخل إضافي</>}
               </div>
             </div>
-            <div style={{ display:'grid', gridTemplateColumns:'repeat(3,1fr)', gap:'0.75rem' }}>
+            <div style={{ display:'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap:'0.75rem' }}>
               <div style={{ textAlign:'center', padding:'0.875rem 1rem', borderRadius:10, background:'rgba(52,211,153,0.08)', border:'1px solid rgba(52,211,153,0.15)' }}>
                 <div className="label">ضروريات (50%)</div>
                 <div className="num-sm text-emerald">{SAR(needs)}</div>

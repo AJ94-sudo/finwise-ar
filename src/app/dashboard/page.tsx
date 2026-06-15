@@ -292,12 +292,12 @@ export default function DashboardPage() {
       <SmartAlerts />
 
       {/* ── Health Score + Quick Links row ───────────────────────────────── */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', width: '100%' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1rem', width: '100%' }}>
         <HealthScoreCard />
         {/* Quick Links */}
         <div style={{ background: 'var(--bg-card)', border: '1px solid #2a2a2a', borderRadius: 14, padding: '1.25rem' }}>
           <div style={{ fontSize: '0.72rem', fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: '0.875rem' }}>روابط سريعة</div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '0.5rem' }}>
             {[
               { href: '/analytics', label: '📊 التحليلات', color: '#6366f1' },
               { href: '/debts', label: '❄️ كرة الثلج', color: '#60a5fa' },
@@ -342,7 +342,7 @@ export default function DashboardPage() {
          ══════════════════════════════════════════════════════════════════ */}
       <div style={{
         display: 'grid',
-        gridTemplateColumns: '1fr 1fr',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
         gap: '1.25rem',
         alignItems: 'stretch',
       }}>
@@ -350,7 +350,7 @@ export default function DashboardPage() {
         {/* ── Left: 2×2 Stat Cards ── */}
         <div style={{
           display: 'grid',
-          gridTemplateColumns: '1fr 1fr',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
           gridTemplateRows: '1fr 1fr',
           gap: '1rem',
         }}>
@@ -440,9 +440,7 @@ export default function DashboardPage() {
           BOTTOM SECTION — 3-Column:
           [2/3: Budget table] | [1/3: Donut chart]
          ══════════════════════════════════════════════════════════════════ */}
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: '2fr 1fr',
+      <div className="grid-2-1" style={{
         gap: '1.25rem',
         alignItems: 'stretch',
       }}>

@@ -100,7 +100,7 @@ export default function BudgetPage() {
       </div>
 
       {/* KPI Row — 4 stat cards */}
-      <div style={{ display:'grid', gridTemplateColumns:'repeat(4,1fr)', gap:'1rem', width:'100%' }}>
+      <div style={{ display:'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap:'1rem', width:'100%' }}>
         {[
           { label: 'المتاح للتوزيع', value: d ? SAR(d.netAvailable) : '—', color: '#6366f1' },
           { label: 'المُخَصَّص',       value: d ? SAR(d.totalAllocated) : '—', color: '#60a5fa' },
@@ -135,7 +135,7 @@ export default function BudgetPage() {
         )}
       </div>
 
-      <div style={{ display:'grid', gridTemplateColumns:'2fr 1fr', gap:'1.25rem', alignItems:'start', width:'100%' }}>
+      <div className="grid-2-1" style={{ gap:'1.25rem', alignItems:'start', width:'100%' }}>
         {/* Allocation Table */}
         <div style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:14, overflow:'hidden' }}>
           <div style={{ padding:'1rem 1.25rem', borderBottom:'1px solid var(--border)' }}>

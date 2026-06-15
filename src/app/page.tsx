@@ -331,7 +331,7 @@ export default function LandingPage() {
 
       {/* ── Stats ─────────────────────────────────────────────────────────── */}
       <section style={{ padding: '3rem 1.5rem', borderTop: '1px solid rgba(255,255,255,0.05)', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-        <div style={{ maxWidth: 900, margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '2rem', textAlign: 'center' }}>
+        <div style={{ maxWidth: 900, margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '2rem', textAlign: 'center' }}>
           {[
             { num: 2400, suffix: '+', label: 'مستخدم نشط' },
             { num: 98, suffix: '%', label: 'نسبة الرضا' },
@@ -356,7 +356,7 @@ export default function LandingPage() {
             <h2 style={{ fontSize: 'clamp(1.75rem, 4vw, 2.5rem)', fontWeight: 900, letterSpacing: '-0.03em', color: '#f4f4f5', marginBottom: '0.75rem' }}>كل أدوات مالك في مكان واحد</h2>
             <p style={{ color: '#52525b', fontSize: '0.95rem', maxWidth: 480, margin: '0 auto' }}>من الراتب الحكومي حتى حساب FIRE — بُني لاحتياجات السوق السعودي</p>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1rem' }}>
             <FeatureCard icon={PieChart}   title="الميزانية الصفرية"       desc="وزّع كل ريال بذكاء. خصص، تتبّع، وحسّن إنفاقك شهرياً وفق قاعدة 50/30/20." color="#6366f1" glow="rgba(99,102,241,0.15)" />
             <FeatureCard icon={TrendingUp} title="الدخل والرواتب"          desc="يدعم سلّم رواتب الحكومة السعودية ويحتسب GOSI تلقائياً لمعلمي العقد." color="#60a5fa" glow="rgba(96,165,250,0.15)" />
             <FeatureCard icon={CreditCard} title="الديون والائتمان"        desc="تتبّع كل قرض وبطاقة. يحسب الفائدة المتبقية وموعد السداد الكامل." color="#f43f5e" glow="rgba(244,63,94,0.15)" />
@@ -377,7 +377,7 @@ export default function LandingPage() {
             <div style={{ display: 'inline-block', padding: '0.3rem 0.875rem', background: 'rgba(52,211,153,0.08)', border: '1px solid rgba(52,211,153,0.2)', borderRadius: 999, fontSize: '0.75rem', color: '#34d399', marginBottom: '1rem' }}>كيف يعمل</div>
             <h2 style={{ fontSize: 'clamp(1.75rem, 4vw, 2.25rem)', fontWeight: 900, color: '#f4f4f5', letterSpacing: '-0.03em' }}>ثلاث خطوات للتحكم الكامل</h2>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '2rem', position: 'relative' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '2rem', position: 'relative' }}>
             {/* connector line */}
             <div style={{ position: 'absolute', top: 36, right: '16.6%', left: '16.6%', height: 1, background: 'linear-gradient(90deg, #6366f1, #8b5cf6, #34d399)', opacity: 0.3 }} />
             {[
@@ -408,7 +408,7 @@ export default function LandingPage() {
             <h2 style={{ fontSize: 'clamp(1.75rem, 4vw, 2.25rem)', fontWeight: 900, color: '#f4f4f5', letterSpacing: '-0.03em', marginBottom: '0.625rem' }}>خطة لكل احتياج</h2>
             <p style={{ color: '#52525b', fontSize: '0.9rem' }}>لا عقود — لا رسوم خفية — ألغِ في أي وقت</p>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1.25rem', alignItems: 'center' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.25rem', alignItems: 'center' }}>
             <PlanCard name="مجاني" price={0} period="" icon={Zap} color="var(--text-muted)" grad="linear-gradient(135deg,#3f3f46,#27272a)"
               features={['لوحة التحكم','مصدر دخل واحد','ميزانية أساسية']} cta="ابدأ مجاناً" ctaHref="/auth/register" />
             <PlanCard name="احترافي" price={49} period="/شهر" icon={Star} color="#6366f1" grad="linear-gradient(135deg,#4f46e5,#7c3aed)"
@@ -449,7 +449,7 @@ export default function LandingPage() {
           <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
             <h2 style={{ fontSize: 'clamp(1.5rem, 3vw, 2rem)', fontWeight: 900, color: '#f4f4f5', letterSpacing: '-0.02em' }}>ماذا يقول المستخدمون</h2>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1.25rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.25rem' }}>
             {[
               { name: 'فهد العتيبي', role: 'معلم حكومي', text: 'أخيراً تطبيق يفهم راتب المعلم ويحتسب GOSI تلقائياً! وفّرت 18,000 ريال في 6 أشهر بمحرك كرة الثلج.', stars: 5, color: '#6366f1' },
               { name: 'نورة الزهراني', role: 'موظفة بنك', text: 'لوحة التحكم تُظهر كل شيء دفعة واحدة. حاسبة FIRE أرت لي متى سأتقاعد بدقة لم أتوقعها. رائعة!', stars: 5, color: '#8b5cf6' },
