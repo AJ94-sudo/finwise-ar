@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import {
   LayoutDashboard, TrendingUp, CreditCard,
   Target, PieChart, ArrowDownToLine,
-  Sun, Moon, Zap, BarChart3, LogOut, User, Calendar, Flame, Settings, ScanLine
+  Sun, Moon, Zap, BarChart3, LogOut, User, Calendar, Flame, Settings, ScanLine, X
 } from 'lucide-react';
 
 const NAV = [
@@ -28,7 +28,7 @@ const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','
 
 interface AuthUser { name: string; email: string; plan: string; planLabel: string; planColor: string; }
 
-export function NavSidebar() {
+export function NavSidebar({ isOpen, onClose }: { isOpen?: boolean, onClose?: () => void }) {
   const pathname = usePathname();
   const [isDark, setIsDark] = useState(true);
   const [authUser, setAuthUser] = useState<AuthUser | null>(null);
@@ -49,7 +49,7 @@ export function NavSidebar() {
   };
 
   return (
-    <aside className="sidebar">
+    <aside className={`sidebar ${isOpen ? 'open' : ''}`}>
 
       {/* ── Brand ── */}
       <div className="sidebar-logo">
@@ -78,6 +78,11 @@ export function NavSidebar() {
               ? <Sun size={14} style={{ color: 'var(--warning)' }} />
               : <Moon size={14} style={{ color: 'var(--accent)' }} />
             }
+          </button>
+          
+          {/* Close button for mobile */}
+          <button className="btn-theme lg:hidden" onClick={onClose} title="إغلاق">
+            <X size={16} />
           </button>
         </div>
       </div>

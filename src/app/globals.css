@@ -931,3 +931,92 @@ select option { background: var(--modal-bg); color: var(--text-primary); }
     size: A4 portrait;
   }
 }
+
+/* -- Mobile Responsiveness -------------------------------------------------- */
+@media (max-width: 1024px) {
+  .app-shell {
+    flex-direction: column;
+    padding: 0;
+    gap: 0;
+  }
+  
+  .sidebar {
+    position: fixed;
+    top: 0;
+    right: -280px;
+    width: 260px;
+    height: 100vh;
+    z-index: 100;
+    border-radius: 0;
+    box-shadow: -10px 0 40px rgba(0,0,0,0.5);
+    transition: right 0.3s ease;
+  }
+  
+  .sidebar.open {
+    right: 0;
+  }
+  
+  .sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 90;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+  .sidebar-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .main-scroll {
+    border-radius: 0;
+    border-top-left-radius: 20px;
+    border-top-right-radius: 20px;
+    margin-top: 10px; /* space after header */
+    border-left: none; border-right: none; border-bottom: none;
+  }
+
+  .page-wrap {
+    padding: 1.25rem 1rem;
+  }
+
+  /* Grids */
+  .grid-4, .grid-3 { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 640px) {
+  .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+  
+  .stats-row { grid-template-columns: 1fr; }
+  
+  .form-grid-2, .form-grid-3 { grid-template-columns: 1fr; }
+
+  .page-title { font-size: 1.5rem; }
+  .num-xl { font-size: 2rem; }
+  
+  /* Tables */
+  table { width: 100%; min-width: 600px; }
+  .table-wrapper { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+
+.mobile-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.25rem;
+  background: var(--bg-base);
+}
+.mobile-header-btn {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  padding: 0.5rem;
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+}
+
+@media (min-width: 1025px) {
+  .lg\:hidden { display: none !important; }
+}
