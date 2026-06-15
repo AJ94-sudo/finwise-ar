@@ -38,7 +38,7 @@ export function CashFlowChart() {
             background: 'var(--bg-elevated)', border: '1px solid var(--border)',
             borderRadius: '12px', color: 'var(--text-primary)', fontSize: '13px',
           }}
-          formatter={(value: number, name: string) => [
+          formatter={(value: any, name: any) => [
             `${value.toLocaleString('en-US')} ر.س`,
             name === 'income' ? 'الدخل' : name === 'expenses' ? 'المصروفات' : 'الصافي',
           ]}

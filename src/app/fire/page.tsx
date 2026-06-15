@@ -218,7 +218,7 @@ export default function FirePage() {
                       tickFormatter={(value) => `${(value / 1000000).toFixed(1)}M`}
                     />
                     <Tooltip 
-                      formatter={(value: number) => [`${value.toLocaleString()} SAR`, 'الثروة']}
+                      formatter={(value: any) => [`${value.toLocaleString()} SAR`, 'الثروة']}
                       labelFormatter={(label) => `العمر: ${label}`}
                       contentStyle={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: '8px', color: 'var(--text-primary)' }}
                       itemStyle={{ color: 'var(--accent)', fontWeight: 'bold' }}

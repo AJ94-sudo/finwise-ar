@@ -69,7 +69,7 @@ export default function InvestmentsPage() {
               <YAxis tick={{ fill: 'var(--text-muted)', fontSize: 11 }} axisLine={false} tickLine={false} tickFormatter={v => `${(v/1000)}k`} />
               <Tooltip 
                 contentStyle={{ background: 'var(--bg-elevated)', border: '1px solid var(--border)', borderRadius: '12px', color: 'var(--text-primary)' }}
-                formatter={(value: number) => [`${value.toLocaleString('en-US')} ر.س`, 'القيمة']}
+                formatter={(value: any) => [`${value.toLocaleString('en-US')} ر.س`, 'القيمة']}
               />
               <Area type="monotone" dataKey="value" stroke="var(--accent)" fill="url(#invGrad)" strokeWidth={3} />
             </AreaChart>
