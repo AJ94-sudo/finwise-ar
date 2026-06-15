@@ -4,7 +4,7 @@ import { useState, useRef, useCallback } from 'react';
 import {
   Upload, ClipboardPaste, CheckCircle, Trash2,
   ChevronDown, AlertCircle, FileText, Sparkles,
-  ArrowRight, RotateCcw,
+  ArrowRight, RotateCcw, ScanLine
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -92,13 +92,15 @@ const FMT = (n: number) => Math.abs(n).toLocaleString('en-US', { minimumFraction
 // ═══════════════════════════════════════════════════════════════════════════════
 export default function ImportPage() {
   const [step, setStep]             = useState<'input' | 'preview' | 'done'>('input');
-  const [inputMode, setInputMode]   = useState<'paste' | 'csv'>('paste');
+  const [inputMode, setInputMode]   = useState<'ai' | 'paste' | 'csv'>('ai');
   const [pasteText, setPasteText]   = useState('');
   const [rows, setRows]             = useState<ParsedTx[]>([]);
   const [saving, setSaving]         = useState(false);
+  const [isScanning, setIsScanning] = useState(false);
   const [savedCount, setSavedCount] = useState(0);
   const [dragOver, setDragOver]     = useState(false);
-  const fileRef = useRef<HTMLInputElement>(null);
+  const csvFileRef = useRef<HTMLInputElement>(null);
+  const aiFileRef  = useRef<HTMLInputElement>(null);
 
   // Totals
   const totalExp  = rows.reduce((s,r) => s + Math.abs(r.amount), 0);
@@ -108,7 +110,7 @@ export default function ImportPage() {
     total: rows.filter(r => r.category === cat).reduce((s,r) => s + Math.abs(r.amount), 0),
   }));
 
-  const handleFile = useCallback((file: File) => {
+  const handleCSVFile = useCallback((file: File) => {
     const reader = new FileReader();
     reader.onload = e => {
       const text = e.target?.result as string;
@@ -119,10 +121,57 @@ export default function ImportPage() {
     reader.readAsText(file, 'utf-8');
   }, []);
 
-  const handleDrop = (e: React.DragEvent) => {
+  const handleAIFile = useCallback(async (file: File) => {
+    if (file.size > 5 * 1024 * 1024) {
+      alert('حجم الملف كبير جداً. الحد الأقصى 5 ميجابايت.');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      const base64 = e.target?.result as string;
+      setIsScanning(true);
+      try {
+        const res = await fetch('/api/parse-bank-statement', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ fileBase64: base64 }),
+        });
+        const data = await res.json();
+        
+        if (!res.ok) throw new Error(data.error || 'فشل التحليل');
+        if (!Array.isArray(data) || data.length === 0) throw new Error('لم يتم العثور على عمليات في هذا الملف');
+
+        const parsed: ParsedTx[] = data.map((tx: any, i: number) => ({
+          txDate: tx.txDate || new Date().toISOString().slice(0,10),
+          description: tx.description || 'بدون وصف',
+          amount: parseFloat(tx.amount) || 0,
+          category: classify(tx.description || ''),
+          source: 'ai_pdf',
+          _key: `ai-${i}-${Math.random()}`
+        })).filter(tx => tx.amount !== 0);
+
+        setRows(parsed);
+        setStep('preview');
+      } catch (err: any) {
+        alert('خطأ: ' + err.message);
+      } finally {
+        setIsScanning(false);
+      }
+    };
+    reader.readAsDataURL(file);
+  }, []);
+
+  const handleCSVDrop = (e: React.DragEvent) => {
     e.preventDefault(); setDragOver(false);
     const file = e.dataTransfer.files[0];
-    if (file?.name.endsWith('.csv')) handleFile(file);
+    if (file?.name.endsWith('.csv')) handleCSVFile(file);
+  };
+
+  const handleAIDrop = (e: React.DragEvent) => {
+    e.preventDefault(); setDragOver(false);
+    const file = e.dataTransfer.files[0];
+    if (file) handleAIFile(file);
   };
 
   const parsePasteClick = () => {
@@ -166,7 +215,7 @@ export default function ImportPage() {
       <div className="flex items-start justify-between flex-wrap gap-4">
         <div>
           <h1 className="page-title g-text">استيراد العمليات البنكية</h1>
-          <p className="page-subtitle">رفع CSV أو لصق نص — تصنيف آلي ذكي بالعربية والإنجليزية</p>
+          <p className="page-subtitle">رفع CSV أو PDF كشف حساب — تصنيف آلي ذكي بالعربية والإنجليزية</p>
         </div>
         <Link href="/" className="btn btn-ghost btn-sm">
           <ArrowRight size={15} /> لوحة التحكم
@@ -179,6 +228,9 @@ export default function ImportPage() {
 
           {/* Mode Tabs */}
           <div className="tab-list" style={{ width: 'fit-content' }}>
+            <button className={`tab-btn ${inputMode === 'ai' ? 'active' : ''}`} onClick={() => setInputMode('ai')}>
+              <Sparkles size={14} style={{ display:'inline', marginLeft: 6, color: inputMode === 'ai' ? 'var(--emerald)' : 'inherit' }} /> ذكي (PDF/صور)
+            </button>
             <button className={`tab-btn ${inputMode === 'paste' ? 'active' : ''}`} onClick={() => setInputMode('paste')}>
               <ClipboardPaste size={14} style={{ display:'inline', marginLeft: 6 }} /> لصق نص
             </button>
@@ -186,6 +238,50 @@ export default function ImportPage() {
               <Upload size={14} style={{ display:'inline', marginLeft: 6 }} /> رفع CSV
             </button>
           </div>
+
+          {/* AI PDF/Image Upload */}
+          {inputMode === 'ai' && (
+            <div
+              className="glass p-10 text-center"
+              style={{
+                border: `2px dashed ${dragOver ? 'var(--emerald)' : 'var(--border)'}`,
+                borderRadius: 24,
+                background: dragOver ? 'var(--emerald-dim)' : 'var(--bg-card)',
+                cursor: isScanning ? 'wait' : 'pointer',
+                transition: 'all 0.15s',
+              }}
+              onDragOver={e => { e.preventDefault(); if (!isScanning) setDragOver(true); }}
+              onDragLeave={() => setDragOver(false)}
+              onDrop={!isScanning ? handleAIDrop : undefined}
+              onClick={() => !isScanning && aiFileRef.current?.click()}
+            >
+              <input ref={aiFileRef} type="file" accept=".pdf,image/*" style={{ display:'none' }}
+                onChange={e => { const f = e.target.files?.[0]; if (f) handleAIFile(f); }} />
+              
+              {isScanning ? (
+                <>
+                  <div className="icon-box icon-box-lg icon-box-emerald rounded-2xl mx-auto mb-4" style={{ animation: 'pulse 1s infinite' }}>
+                    <ScanLine size={24}/>
+                  </div>
+                  <div className="font-bold text-primary text-lg mb-2">الذكاء الاصطناعي يقرأ الملف...</div>
+                  <div className="text-sm text-muted mb-4">يستخرج العمليات، التواريخ، المبالغ، ويقوم بتصنيفها</div>
+                </>
+              ) : (
+                <>
+                  <div className="icon-box icon-box-lg icon-box-emerald rounded-2xl mx-auto mb-4" style={{ background: 'var(--accent-glow)', color: 'var(--accent)' }}>
+                    <Sparkles size={24}/>
+                  </div>
+                  <div className="font-bold text-primary text-lg mb-2">
+                    {dragOver ? 'أفلت الملف هنا...' : 'اسحب كشف الحساب (PDF) أو اضغط للرفع'}
+                  </div>
+                  <div className="text-sm text-muted mb-4">يقوم الذكاء الاصطناعي بقراءة واستخراج جميع العمليات تلقائياً</div>
+                  <div className="flex items-center justify-center gap-2 text-xs text-muted">
+                    <FileText size={13}/><span>يدعم PDF وصور الكشوفات (حتى 5MB)</span>
+                  </div>
+                </>
+              )}
+            </div>
+          )}
 
           {/* Paste */}
           {inputMode === 'paste' && (
@@ -230,11 +326,11 @@ export default function ImportPage() {
               }}
               onDragOver={e => { e.preventDefault(); setDragOver(true); }}
               onDragLeave={() => setDragOver(false)}
-              onDrop={handleDrop}
-              onClick={() => fileRef.current?.click()}
+              onDrop={handleCSVDrop}
+              onClick={() => csvFileRef.current?.click()}
             >
-              <input ref={fileRef} type="file" accept=".csv" style={{ display:'none' }}
-                onChange={e => { const f = e.target.files?.[0]; if (f) handleFile(f); }} />
+              <input ref={csvFileRef} type="file" accept=".csv" style={{ display:'none' }}
+                onChange={e => { const f = e.target.files?.[0]; if (f) handleCSVFile(f); }} />
               <div className="icon-box icon-box-lg icon-box-emerald rounded-2xl mx-auto mb-4">
                 <Upload size={24}/>
               </div>
