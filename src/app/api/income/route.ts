@@ -4,8 +4,21 @@
  */
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
+import { cookies } from 'next/headers';
+async function getUserId() {
+  const cookieStore = await cookies();
+  const token = cookieStore.get('fw_session')?.value;
+  if (!token) return 1;
+  try {
+    const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+    return payload.userId || 1;
+  } catch {
+    return 1;
+  }
+}
+
 import { incomeSources } from '@/db/schema';
-import { eq } from 'drizzle-orm';
+import { eq, and } from 'drizzle-orm';
 import {
   calcPrecise, getAnnualRaise, simulate5Years,
   getSalary, unpackPos, RANK_FROM_DB,
@@ -42,16 +55,18 @@ function enrichSource(src: typeof incomeSources.$inferSelect) {
   };
 }
 
-export async function GET() {
+export async function GET(req: any) {
+  const userId = await getUserId();
   try {
-    const rows = await db.select().from(incomeSources).all();
+    const rows = await db.select().from(incomeSources).where(eq(incomeSources.userId, userId)).all();
     return NextResponse.json(rows.map(enrichSource));
   } catch (e) {
     return NextResponse.json({ error: 'فشل جلب البيانات' }, { status: 500 });
   }
 }
 
-export async function POST(req: NextRequest) {
+export async function POST(req: any) {
+  const userId = await getUserId();
   try {
     const body = await req.json();
     const { name, isTeacher, teacherGrade, teacherStep, allowances, baseSalary, bonusMonth, bonusPct } = body;
@@ -69,6 +84,7 @@ export async function POST(req: NextRequest) {
     }
 
     const result = await db.insert(incomeSources).values({
+      userId,
       name,
       baseSalary: finalSalary,
       bonusMonth: bonusMonth ? Number(bonusMonth) : null,
@@ -85,7 +101,8 @@ export async function POST(req: NextRequest) {
   }
 }
 
-export async function PUT(req: NextRequest) {
+export async function PUT(req: any) {
+  const userId = await getUserId();
   try {
     const body = await req.json();
     const { id, name, isTeacher, teacherGrade, teacherStep, allowances, baseSalary, bonusMonth, bonusPct, isActive } = body;
@@ -110,7 +127,7 @@ export async function PUT(req: NextRequest) {
       teacherGrade: teacherGrade ? String(teacherGrade) as unknown as number : null,
       teacherStep:  teacherStep  ? Number(teacherStep)  : null,
       allowances:   allowances   ? Number(allowances)   : 0,
-    }).where(eq(incomeSources.id, Number(id))).returning().get();
+    }).where(and(eq(incomeSources.id, Number(id)), eq(incomeSources.userId, userId))).returning().get();
 
     return NextResponse.json(enrichSource(result));
   } catch (e) {
@@ -118,12 +135,13 @@ export async function PUT(req: NextRequest) {
   }
 }
 
-export async function DELETE(req: NextRequest) {
+export async function DELETE(req: any) {
+  const userId = await getUserId();
   try {
     const { searchParams } = new URL(req.url);
     const id = searchParams.get('id');
     if (!id) return NextResponse.json({ error: 'المعرف مطلوب' }, { status: 400 });
-    await db.delete(incomeSources).where(eq(incomeSources.id, Number(id))).run();
+    await db.delete(incomeSources).where(and(eq(incomeSources.id, Number(id)), eq(incomeSources.userId, userId))).run();
     return NextResponse.json({ success: true });
   } catch (e) {
     return NextResponse.json({ error: 'فشل الحذف' }, { status: 500 });

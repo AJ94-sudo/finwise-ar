@@ -1,5 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
+import { cookies } from 'next/headers';
+async function getUserId() {
+  const cookieStore = await cookies();
+  const token = cookieStore.get('fw_session')?.value;
+  if (!token) return 1;
+  try {
+    const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+    return payload.userId || 1;
+  } catch {
+    return 1;
+  }
+}
+
 import { budgetAllocations, incomeSources, debts, projectsFunds } from '@/db/schema';
 import { eq, and } from 'drizzle-orm';
 
@@ -12,7 +25,8 @@ function computeEffectiveSalary(src: typeof incomeSources.$inferSelect): number 
   return src.baseSalary;
 }
 
-export async function GET(req: NextRequest) {
+export async function GET(req: any) {
+  const userId = await getUserId();
   try {
     const { searchParams } = new URL(req.url);
     const now = new Date();
@@ -81,7 +95,8 @@ export async function GET(req: NextRequest) {
   }
 }
 
-export async function POST(req: NextRequest) {
+export async function POST(req: any) {
+  const userId = await getUserId();
   try {
     const body = await req.json();
     const { month, year, category, categoryType, allocated, spent } = body;
@@ -89,6 +104,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'الشهر والسنة والفئة مطلوبة' }, { status: 400 });
     }
     const result = await db.insert(budgetAllocations).values({
+      userId,
       month: Number(month), year: Number(year),
       category, categoryType: categoryType || 'expense',
       allocated: Number(allocated) || 0,
@@ -100,14 +116,15 @@ export async function POST(req: NextRequest) {
   }
 }
 
-export async function PUT(req: NextRequest) {
+export async function PUT(req: any) {
+  const userId = await getUserId();
   try {
     const body = await req.json();
     const { id, category, categoryType, allocated, spent } = body;
     if (!id) return NextResponse.json({ error: 'المعرف مطلوب' }, { status: 400 });
     const result = await db.update(budgetAllocations)
       .set({ category, categoryType, allocated: Number(allocated), spent: Number(spent) })
-      .where(eq(budgetAllocations.id, Number(id)))
+      .where(and(eq(budgetAllocations.id, Number(id)), eq(budgetAllocations.userId, userId)))
       .returning().get();
     return NextResponse.json(result);
   } catch (e) {
@@ -115,12 +132,13 @@ export async function PUT(req: NextRequest) {
   }
 }
 
-export async function DELETE(req: NextRequest) {
+export async function DELETE(req: any) {
+  const userId = await getUserId();
   try {
     const { searchParams } = new URL(req.url);
     const id = searchParams.get('id');
     if (!id) return NextResponse.json({ error: 'المعرف مطلوب' }, { status: 400 });
-    await db.delete(budgetAllocations).where(eq(budgetAllocations.id, Number(id))).run();
+    await db.delete(budgetAllocations).where(and(eq(budgetAllocations.id, Number(id)), eq(budgetAllocations.userId, userId))).run();
     return NextResponse.json({ success: true });
   } catch (e) {
     return NextResponse.json({ error: 'فشل الحذف' }, { status: 500 });

@@ -1,7 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
+import { cookies } from 'next/headers';
+async function getUserId() {
+  const cookieStore = await cookies();
+  const token = cookieStore.get('fw_session')?.value;
+  if (!token) return 1;
+  try {
+    const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+    return payload.userId || 1;
+  } catch {
+    return 1;
+  }
+}
+
 import { debts } from '@/db/schema';
-import { eq } from 'drizzle-orm';
+import { eq, and } from 'drizzle-orm';
 
 // صيغة PMT لحساب القسط الشهري
 function calcPMT(principal: number, annualRate: number, termMonths: number): number {
@@ -24,9 +37,10 @@ function creditUtilization(balance: number, limit: number): number {
   return Math.round((balance / limit) * 100);
 }
 
-export async function GET() {
+export async function GET(req: any) {
+  const userId = await getUserId();
   try {
-    const rows = await db.select().from(debts).all();
+    const rows = await db.select().from(debts).where(eq(debts.userId, userId)).all();
     const data = rows.map(d => ({
       ...d,
       endDate: d.startDate && d.termMonths
@@ -45,7 +59,8 @@ export async function GET() {
   }
 }
 
-export async function POST(req: NextRequest) {
+export async function POST(req: any) {
+  const userId = await getUserId();
   try {
     const body = await req.json();
     const { name, type, principal, interestRate, termMonths, startDate, creditLimit, currentBalance, dueDay } = body;
@@ -59,6 +74,7 @@ export async function POST(req: NextRequest) {
     }
 
     const result = await db.insert(debts).values({
+      userId,
       name, type,
       principal: principal ? Number(principal) : null,
       monthlyPayment,
@@ -77,7 +93,8 @@ export async function POST(req: NextRequest) {
   }
 }
 
-export async function PUT(req: NextRequest) {
+export async function PUT(req: any) {
+  const userId = await getUserId();
   try {
     const body = await req.json();
     const { id, ...fields } = body;
@@ -92,7 +109,7 @@ export async function PUT(req: NextRequest) {
 
     const result = await db.update(debts)
       .set(fields)
-      .where(eq(debts.id, Number(id)))
+      .where(and(eq(debts.id, Number(id)), eq(debts.userId, userId)))
       .returning().get();
     return NextResponse.json(result);
   } catch (e) {
@@ -100,12 +117,13 @@ export async function PUT(req: NextRequest) {
   }
 }
 
-export async function DELETE(req: NextRequest) {
+export async function DELETE(req: any) {
+  const userId = await getUserId();
   try {
     const { searchParams } = new URL(req.url);
     const id = searchParams.get('id');
     if (!id) return NextResponse.json({ error: 'المعرف مطلوب' }, { status: 400 });
-    await db.delete(debts).where(eq(debts.id, Number(id))).run();
+    await db.delete(debts).where(and(eq(debts.id, Number(id)), eq(debts.userId, userId))).run();
     return NextResponse.json({ success: true });
   } catch (e) {
     return NextResponse.json({ error: 'فشل الحذف' }, { status: 500 });

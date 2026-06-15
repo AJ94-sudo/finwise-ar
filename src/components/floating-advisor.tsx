@@ -47,12 +47,14 @@ export function FloatingAdvisor() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message: text })
       });
+      const data = await res.json();
       if (res.ok) {
-        const data = await res.json();
         setMessages(prev => [...prev, { role: 'bot', content: data.reply }]);
+      } else {
+        setMessages(prev => [...prev, { role: 'bot', content: `عذراً، حدث خطأ: ${data.error || 'غير معروف'}` }]);
       }
-    } catch {
-      setMessages(prev => [...prev, { role: 'bot', content: 'عذراً، حدث خطأ في الاتصال.' }]);
+    } catch (e: any) {
+      setMessages(prev => [...prev, { role: 'bot', content: `عذراً، حدث خطأ في الاتصال: ${e.message}` }]);
     } finally {
       setLoading(false);
     }
