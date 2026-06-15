@@ -1,19 +1,73 @@
 'use client';
 
-import { useState } from 'react';
-import { UploadCloud, ScanLine, FileText, CheckCircle2, Receipt, AlertCircle } from 'lucide-react';
+import { useState, useRef } from 'react';
+import { UploadCloud, ScanLine, CheckCircle2, AlertCircle } from 'lucide-react';
+import Link from 'next/link';
+
+interface ScanResult {
+  storeName: string;
+  totalAmount: number;
+  date: string;
+  category: string;
+}
 
 export default function ScannerPage() {
-  const [status, setStatus] = useState<'idle' | 'scanning' | 'success'>('idle');
+  const [status, setStatus] = useState<'idle' | 'scanning' | 'success' | 'error'>('idle');
+  const [result, setResult] = useState<ScanResult | null>(null);
+  const [errorMsg, setErrorMsg] = useState('');
+  const [preview, setPreview] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleUpload = () => {
-    setStatus('scanning');
-    setTimeout(() => {
-      setStatus('success');
-    }, 2500); // simulate AI scan time
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (file.size > 5 * 1024 * 1024) {
+      setStatus('error');
+      setErrorMsg('حجم الصورة كبير جداً. الحد الأقصى 5 ميجابايت.');
+      return;
+    }
+
+    // Show preview
+    const reader = new FileReader();
+    reader.onload = async (event) => {
+      const base64 = event.target?.result as string;
+      setPreview(base64);
+      await processImage(base64);
+    };
+    reader.readAsDataURL(file);
   };
 
-  const reset = () => setStatus('idle');
+  const processImage = async (base64: string) => {
+    setStatus('scanning');
+    try {
+      const res = await fetch('/api/scanner', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ imageBase64: base64 }),
+      });
+
+      const data = await res.json();
+      
+      if (!res.ok) {
+        throw new Error(data.error || 'فشل تحليل الصورة');
+      }
+
+      setResult(data);
+      setStatus('success');
+    } catch (err: any) {
+      setStatus('error');
+      setErrorMsg(err.message);
+    }
+  };
+
+  const reset = () => {
+    setStatus('idle');
+    setResult(null);
+    setPreview(null);
+    setErrorMsg('');
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  };
 
   return (
     <div className="page-wrap" style={{ maxWidth: 800 }}>
@@ -29,7 +83,7 @@ export default function ScannerPage() {
       {/* Upload Area */}
       {status === 'idle' && (
         <div 
-          onClick={handleUpload}
+          onClick={() => fileInputRef.current?.click()}
           className="card" 
           style={{ 
             border: '2px dashed var(--border-focus)', 
@@ -40,9 +94,16 @@ export default function ScannerPage() {
             transition: 'all 0.2s ease'
           }}
         >
+          <input 
+            type="file" 
+            accept="image/*" 
+            ref={fileInputRef} 
+            onChange={handleFileChange} 
+            style={{ display: 'none' }} 
+          />
           <UploadCloud size={48} style={{ color: 'var(--accent)', margin: '0 auto 1rem auto' }} />
-          <h3 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '0.5rem' }}>اضغط لرفع الفاتورة أو اسحبها هنا</h3>
-          <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>يدعم JPG, PNG, PDF (حتى 5MB)</p>
+          <h3 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '0.5rem' }}>اضغط لرفع الفاتورة أو التقاط صورة</h3>
+          <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>يدعم JPG, PNG (حتى 5MB)</p>
         </div>
       )}
 
@@ -50,8 +111,13 @@ export default function ScannerPage() {
       {status === 'scanning' && (
         <div className="card" style={{ padding: '4rem 2rem', textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
           <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 4, background: 'var(--accent)', animation: 'scan 1.5s ease-in-out infinite alternate', boxShadow: '0 0 15px var(--accent)' }} />
-          <ScanLine size={48} style={{ color: 'var(--accent)', margin: '0 auto 1.5rem auto', animation: 'pulse 1s infinite' }} />
-          <h3 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '0.5rem' }}>يتم الآن تحليل الفاتورة...</h3>
+          
+          {preview && (
+            <img src={preview} alt="Receipt preview" style={{ maxWidth: '150px', maxHeight: '200px', objectFit: 'cover', borderRadius: '8px', margin: '0 auto 1.5rem auto', opacity: 0.5 }} />
+          )}
+          {!preview && <ScanLine size={48} style={{ color: 'var(--accent)', margin: '0 auto 1.5rem auto', animation: 'pulse 1s infinite' }} />}
+          
+          <h3 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '0.5rem' }}>يتم الآن تحليل الفاتورة بالذكاء الاصطناعي...</h3>
           <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>يستخرج الذكاء الاصطناعي المتجر والمبلغ، لحظات من فضلك.</p>
           <style>{`
             @keyframes scan { 0% { top: 0; } 100% { top: 100%; } }
@@ -60,8 +126,18 @@ export default function ScannerPage() {
         </div>
       )}
 
+      {/* Error State */}
+      {status === 'error' && (
+        <div className="card" style={{ padding: '3rem 2rem', textAlign: 'center' }}>
+          <AlertCircle size={48} style={{ color: 'var(--negative)', margin: '0 auto 1rem auto' }} />
+          <h3 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '0.5rem' }}>عذراً، حدث خطأ</h3>
+          <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '2rem' }}>{errorMsg}</p>
+          <button onClick={reset} className="btn btn-secondary">حاول مرة أخرى</button>
+        </div>
+      )}
+
       {/* Success Result */}
-      {status === 'success' && (
+      {status === 'success' && result && (
         <div className="card" style={{ padding: '2.5rem', animation: 'fadeIn 0.5s ease-out' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '2rem', paddingBottom: '1.5rem', borderBottom: '1px solid var(--border)' }}>
             <CheckCircle2 size={36} style={{ color: 'var(--positive)' }} />
@@ -74,28 +150,29 @@ export default function ScannerPage() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem', marginBottom: '2rem' }}>
             <div style={{ background: 'var(--bg-elevated)', padding: '1.25rem', borderRadius: 16 }}>
               <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '0.25rem' }}>المتجر / الجهة</div>
-              <div style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--text-primary)' }}>جرير (Jarir Bookstore)</div>
+              <div style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--text-primary)' }}>{result.storeName}</div>
             </div>
             <div style={{ background: 'var(--bg-elevated)', padding: '1.25rem', borderRadius: 16 }}>
               <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '0.25rem' }}>المبلغ الإجمالي</div>
-              <div style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)' }}>450.00 ر.س</div>
+              <div style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)' }}>{result.totalAmount.toLocaleString()} ر.س</div>
             </div>
             <div style={{ background: 'var(--bg-elevated)', padding: '1.25rem', borderRadius: 16 }}>
               <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '0.25rem' }}>التصنيف المقترح (AI)</div>
-              <div style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--info)' }}>تعليم ومكتبة</div>
+              <div style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--info)' }}>{result.category}</div>
             </div>
             <div style={{ background: 'var(--bg-elevated)', padding: '1.25rem', borderRadius: 16 }}>
               <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '0.25rem' }}>التاريخ</div>
-              <div style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--text-primary)' }}>15 يونيو 2026</div>
+              <div style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--text-primary)' }}>{result.date}</div>
             </div>
           </div>
 
-          <div style={{ display: 'flex', gap: '1rem' }}>
-            <button style={{ flex: 1, padding: '1rem', background: 'var(--text-primary)', color: 'var(--bg-base)', border: 'none', borderRadius: 12, fontWeight: 700, cursor: 'pointer', fontSize: '1rem' }}>
-              اعتماد الفاتورة للميزانية
-            </button>
+          <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
+            {/* The user can add this to their budget via /budget or similar */}
+            <Link href="/budget" style={{ flex: 1, textAlign: 'center', padding: '1rem', background: 'var(--text-primary)', color: 'var(--bg-base)', textDecoration: 'none', borderRadius: 12, fontWeight: 700, fontSize: '1rem' }}>
+              اعتماد وإضافة للميزانية
+            </Link>
             <button onClick={reset} style={{ padding: '1rem', background: 'transparent', color: 'var(--text-muted)', border: '1px solid var(--border)', borderRadius: 12, fontWeight: 700, cursor: 'pointer', fontSize: '1rem' }}>
-              إلغاء
+              إلغاء ومسح فاتورة أخرى
             </button>
           </div>
         </div>

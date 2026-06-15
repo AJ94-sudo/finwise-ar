@@ -12,6 +12,7 @@
     "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
+    "@google/generative-ai": "^0.24.1",
     "@libsql/client": "^0.17.3",
     "@types/bcryptjs": "^2.4.6",
     "bcryptjs": "^3.0.3",
