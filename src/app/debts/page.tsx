@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Plus, Pencil, Trash2, CreditCard, Landmark, AlertTriangle } from 'lucide-react';
+import { Plus, Pencil, Trash2, CreditCard, Landmark, AlertTriangle, Zap } from 'lucide-react';
+import Link from 'next/link';
 
 const SAR = (n: number | null | undefined) =>
   n != null ? n.toLocaleString('en-US', { maximumFractionDigits: 0 }) + ' ر.س' : '—';
@@ -56,9 +57,14 @@ export default function DebtsPage() {
           <h1 style={{ fontSize:'1.5rem', fontWeight:700, color:'var(--text-primary)', letterSpacing:'-0.02em' }}>الديون والائتمان</h1>
           <p style={{ fontSize:'0.82rem', color:'var(--text-muted)', marginTop:3 }}>إدارة القروض والبطاقات الائتمانية بصيغة PMT</p>
         </div>
-        <button className="btn btn-primary" onClick={() => { setEditing(EMPTY); setModal(true); }}>
-          <Plus size={16} /> إضافة دين
-        </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+          <Link href="/debts/strategy" className="btn" style={{ background: 'var(--bg-elevated)', color: 'var(--text-primary)', border: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <Zap size={16} color="var(--warning)" /> المخطط الذكي للسداد
+          </Link>
+          <button className="btn btn-primary" onClick={() => { setEditing(EMPTY); setModal(true); }}>
+            <Plus size={16} /> إضافة دين
+          </button>
+        </div>
       </div>
 
       {/* Summary — 3-col stat grid */}

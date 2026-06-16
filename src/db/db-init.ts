@@ -88,6 +88,30 @@ sqlite.exec(`
     expires_at TEXT NOT NULL,
     created_at TEXT DEFAULT (datetime('now'))
   );
+
+  CREATE TABLE IF NOT EXISTS investments (
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id         INTEGER NOT NULL DEFAULT 1,
+    name            TEXT NOT NULL,
+    type            TEXT NOT NULL,
+    amount_invested REAL NOT NULL DEFAULT 0,
+    current_value   REAL NOT NULL DEFAULT 0,
+    currency        TEXT DEFAULT 'SAR',
+    purchased_at    TEXT,
+    notes           TEXT,
+    created_at      TEXT DEFAULT (datetime('now'))
+  );
+
+  CREATE TABLE IF NOT EXISTS bank_accounts (
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id        INTEGER NOT NULL DEFAULT 1,
+    bank_name      TEXT NOT NULL,
+    account_type   TEXT DEFAULT 'checking',
+    balance        REAL NOT NULL DEFAULT 0,
+    currency       TEXT DEFAULT 'SAR',
+    last_synced_at TEXT DEFAULT (datetime('now')),
+    created_at     TEXT DEFAULT (datetime('now'))
+  );
 `);
 
 // ─── Migration: add columns to existing tables if missing ────────────────────

@@ -1,46 +1,98 @@
 'use client';
 
-import { useState } from 'react';
-import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
-import { TrendingUp, Briefcase, Bitcoin, Building, Coins, ArrowUpRight, ShieldCheck } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { AreaChart, Area, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer } from 'recharts';
+import { TrendingUp, Briefcase, Bitcoin, Building, Coins, ArrowUpRight, ShieldCheck, Plus, Trash2, Landmark } from 'lucide-react';
 
 const SAR = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 0 }) + ' ر.س';
 
-const MOCK_PERFORMANCE = [
-  { month: 'يناير', value: 120000 },
-  { month: 'فبراير', value: 125000 },
-  { month: 'مارس', value: 123000 },
-  { month: 'أبريل', value: 135000 },
-  { month: 'مايو', value: 142000 },
-  { month: 'يونيو', value: 158000 },
-];
+type Investment = {
+  id: number;
+  name: string;
+  type: string;
+  amountInvested: number;
+  currentValue: number;
+  currency: string;
+  purchasedAt: string;
+  notes: string;
+};
 
-const ASSETS = [
-  { id: '1', name: 'الأسهم المحلية (TASI)', value: 85000, return: '+12.4%', icon: TrendingUp, color: '#3b82f6' },
-  { id: '2', name: 'الأسهم الأمريكية (S&P500)', value: 45000, return: '+18.2%', icon: Briefcase, color: '#8b5cf6' },
-  { id: '3', name: 'العملات الرقمية (Crypto)', value: 15000, return: '+45.0%', icon: Bitcoin, color: '#f59e0b' },
-  { id: '4', name: 'صناديق ريت (العقارية)', value: 13000, return: '+4.1%', icon: Building, color: '#10b981' },
-];
+const ASSET_TYPES: Record<string, { label: string, color: string, icon: any }> = {
+  stock: { label: 'أسهم', color: '#3b82f6', icon: TrendingUp },
+  crypto: { label: 'عملات رقمية', color: '#f59e0b', icon: Bitcoin },
+  real_estate: { label: 'عقارات', color: '#10b981', icon: Building },
+  fund: { label: 'صناديق استثمارية', color: '#8b5cf6', icon: Landmark },
+  gold: { label: 'ذهب ومعادن', color: '#f59e0b', icon: Coins },
+};
 
 export default function InvestmentsPage() {
-  const totalValue = ASSETS.reduce((acc, curr) => acc + curr.value, 0);
+  const [investments, setInvestments] = useState<Investment[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [showAdd, setShowAdd] = useState(false);
+  const [newInv, setNewInv] = useState({ name: '', type: 'stock', amountInvested: '', currentValue: '' });
+
+  useEffect(() => {
+    fetchInvestments();
+  }, []);
+
+  const fetchInvestments = async () => {
+    try {
+      const res = await fetch('/api/investments');
+      const data = await res.json();
+      if (Array.isArray(data)) setInvestments(data);
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleAdd = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newInv.name || !newInv.amountInvested) return;
+    try {
+      const res = await fetch('/api/investments', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newInv),
+      });
+      if (res.ok) {
+        setShowAdd(false);
+        setNewInv({ name: '', type: 'stock', amountInvested: '', currentValue: '' });
+        fetchInvestments();
+      }
+    } catch (e) {
+      alert('حدث خطأ');
+    }
+  };
+
+  const handleDelete = async (id: number) => {
+    if (!confirm('هل أنت متأكد من حذف هذا الأصل؟')) return;
+    await fetch('/api/investments', { method: 'DELETE', body: JSON.stringify({ id }) });
+    fetchInvestments();
+  };
+
+  const totalValue = investments.reduce((acc, curr) => acc + curr.currentValue, 0);
+  const totalInvested = investments.reduce((acc, curr) => acc + curr.amountInvested, 0);
+  const netProfit = totalValue - totalInvested;
+  const netProfitPct = totalInvested > 0 ? (netProfit / totalInvested) * 100 : 0;
 
   return (
-    <div className="page-wrap">
+    <div className="page-wrap fade-in">
       {/* Header */}
       <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '2rem' }}>
         <div>
           <h1 style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--text-primary)', letterSpacing: '-0.03em' }}>محفظة الاستثمارات 📈</h1>
           <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginTop: '0.25rem' }}>تتبع نمو ثروتك وتوزيع أصولك الاستثمارية بذكاء.</p>
         </div>
-        <button style={{
-          display: 'flex', alignItems: 'center', gap: '0.5rem',
-          background: 'var(--text-primary)', color: 'var(--bg-base)',
-          padding: '0.625rem 1.25rem', borderRadius: '99px',
-          fontWeight: 600, fontSize: '0.85rem', cursor: 'pointer', border: 'none'
-        }}>
-          <ShieldCheck size={16} /> استيراد آلي للمحفظة
-        </button>
+        <div style={{ display: 'flex', gap: '0.5rem' }}>
+          <button className="btn btn-secondary">
+            <ShieldCheck size={16} /> استيراد المحفظة
+          </button>
+          <button onClick={() => setShowAdd(true)} className="btn btn-primary">
+            <Plus size={16} /> إضافة أصل
+          </button>
+        </div>
       </header>
 
       {/* Overview Bento */}
@@ -48,58 +100,124 @@ export default function InvestmentsPage() {
         <div className="stat-card" style={{ background: 'linear-gradient(135deg, #0f172a, #1e293b)', color: '#fff', border: 'none' }}>
           <div style={{ fontSize: '0.85rem', fontWeight: 600, color: '#94a3b8' }}>إجمالي قيمة المحفظة</div>
           <div style={{ fontSize: '2.5rem', fontWeight: 800, margin: '0.5rem 0', color: '#fff' }}>{SAR(totalValue)}</div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.8rem', color: '#34d399' }}>
-            <ArrowUpRight size={14} /> +24,500 ر.س (منذ بداية العام)
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.8rem', color: netProfit >= 0 ? '#34d399' : '#f43f5e' }}>
+            <ArrowUpRight size={14} /> {netProfit > 0 ? '+' : ''}{SAR(netProfit)} ({netProfitPct.toFixed(1)}%) العائد الكلي
           </div>
         </div>
 
-        {/* Chart Card */}
-        <div className="stat-card" style={{ gridColumn: 'span 2', padding: '1.5rem 0' }}>
-          <div style={{ padding: '0 1.5rem', marginBottom: '1rem', fontWeight: 700, color: 'var(--text-primary)' }}>نمو المحفظة خلال 6 أشهر</div>
-          <ResponsiveContainer width="100%" height={180}>
-            <AreaChart data={MOCK_PERFORMANCE} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
-              <defs>
-                <linearGradient id="invGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="var(--accent)" stopOpacity={0.3} />
-                  <stop offset="95%" stopColor="var(--accent)" stopOpacity={0} />
-                </linearGradient>
-              </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
-              <XAxis dataKey="month" tick={{ fill: 'var(--text-muted)', fontSize: 12 }} axisLine={false} tickLine={false} />
-              <YAxis tick={{ fill: 'var(--text-muted)', fontSize: 11 }} axisLine={false} tickLine={false} tickFormatter={v => `${(v/1000)}k`} />
-              <Tooltip 
-                contentStyle={{ background: 'var(--bg-elevated)', border: '1px solid var(--border)', borderRadius: '12px', color: 'var(--text-primary)' }}
-                formatter={(value: any) => [`${value.toLocaleString('en-US')} ر.س`, 'القيمة']}
-              />
-              <Area type="monotone" dataKey="value" stroke="var(--accent)" fill="url(#invGrad)" strokeWidth={3} />
-            </AreaChart>
-          </ResponsiveContainer>
+        {/* Assets Breakdown Card */}
+        <div className="stat-card" style={{ gridColumn: 'span 2', padding: '1.5rem', display: 'flex', gap: '2rem', alignItems: 'center' }}>
+          <div style={{ flex: 1 }}>
+            <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '1rem' }}>توزيع الأصول</h3>
+            <div className="space-y-3">
+              {Object.keys(ASSET_TYPES).map(type => {
+                const amount = investments.filter(i => i.type === type).reduce((sum, i) => sum + i.currentValue, 0);
+                if (amount === 0) return null;
+                const pct = totalValue > 0 ? (amount / totalValue) * 100 : 0;
+                return (
+                  <div key={type} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                      <span style={{ width: 10, height: 10, borderRadius: '50%', background: ASSET_TYPES[type].color }} />
+                      <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{ASSET_TYPES[type].label}</span>
+                    </div>
+                    <div style={{ fontSize: '0.85rem', fontWeight: 600 }}>{pct.toFixed(1)}%</div>
+                  </div>
+                );
+              })}
+              {investments.length === 0 && <div className="text-muted text-sm">لا توجد أصول مضافة بعد.</div>}
+            </div>
+          </div>
+          <div style={{ width: 150, height: 150 }}>
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie data={investments.reduce((acc: any[], inv) => {
+                  const existing = acc.find(a => a.type === inv.type);
+                  if (existing) existing.value += inv.currentValue;
+                  else acc.push({ type: inv.type, value: inv.currentValue, color: ASSET_TYPES[inv.type].color });
+                  return acc;
+                }, [])} dataKey="value" cx="50%" cy="50%" innerRadius={50} outerRadius={70} stroke="none">
+                  {investments.map((entry, index) => <Cell key={`cell-${index}`} fill={ASSET_TYPES[entry.type]?.color || '#999'} />)}
+                </Pie>
+                <RechartsTooltip contentStyle={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 8 }} />
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
         </div>
       </div>
 
-      {/* Asset Allocation Grid */}
-      <h2 style={{ fontSize: '1.15rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '1rem' }}>توزيع الأصول (Asset Allocation)</h2>
+      {/* Assets Grid */}
+      <h2 style={{ fontSize: '1.15rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '1rem' }}>قائمة الأصول والتفاصيل</h2>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '1.25rem' }}>
-        {ASSETS.map(asset => (
-          <div key={asset.id} className="card" style={{ padding: '1.25rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
-            <div style={{ width: 48, height: 48, borderRadius: 14, background: `${asset.color}15`, color: asset.color, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-              <asset.icon size={22} />
-            </div>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '0.2rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                {asset.name}
+        {investments.map(asset => {
+          const info = ASSET_TYPES[asset.type];
+          const Icon = info?.icon || TrendingUp;
+          const pft = asset.currentValue - asset.amountInvested;
+          const pftPct = asset.amountInvested > 0 ? (pft / asset.amountInvested) * 100 : 0;
+          return (
+            <div key={asset.id} className="card relative" style={{ padding: '1.25rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
+              <div style={{ width: 48, height: 48, borderRadius: 14, background: `${info.color}15`, color: info.color, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                <Icon size={22} />
               </div>
-              <div style={{ fontSize: '1.1rem', fontWeight: 800, color: 'var(--text-primary)' }}>{SAR(asset.value)}</div>
-            </div>
-            <div style={{ textAlign: 'left' }}>
-              <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--positive)', display: 'flex', alignItems: 'center' }}>
-                <ArrowUpRight size={12} /> {asset.return}
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '0.2rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  {asset.name}
+                </div>
+                <div style={{ fontSize: '1.1rem', fontWeight: 800, color: 'var(--text-primary)' }}>{SAR(asset.currentValue)}</div>
               </div>
-              <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: '0.2rem' }}>عائد سنوي</div>
+              <div style={{ textAlign: 'left' }}>
+                <div style={{ fontSize: '0.75rem', fontWeight: 700, color: pft >= 0 ? 'var(--positive)' : 'var(--negative)', display: 'flex', alignItems: 'center', gap: 2 }}>
+                  <ArrowUpRight size={12} /> {pft > 0 ? '+' : ''}{pftPct.toFixed(1)}%
+                </div>
+                <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: '0.2rem' }}>عائد الاستثمار</div>
+              </div>
+              <button 
+                onClick={() => handleDelete(asset.id)}
+                className="absolute top-2 left-2 p-1 text-muted hover:text-red-500 rounded bg-transparent border-none cursor-pointer opacity-0 hover:opacity-100 transition-opacity"
+                style={{ opacity: 0.5 }}
+              >
+                <Trash2 size={14} />
+              </button>
             </div>
-          </div>
-        ))}
+          );
+        })}
+        {investments.length === 0 && !loading && (
+          <div className="col-span-full text-center py-10 text-muted">لا توجد أصول استثمارية. أضف استثمارك الأول!</div>
+        )}
       </div>
+
+      {showAdd && (
+        <div className="overlay">
+          <div className="modal">
+            <h2 className="text-xl font-bold mb-4">إضافة أصل استثماري جديد</h2>
+            <form onSubmit={handleAdd} className="space-y-4">
+              <div className="form-group">
+                <label className="form-label">اسم الأصل (مثال: أسهم أرامكو)</label>
+                <input type="text" required value={newInv.name} onChange={e => setNewInv({...newInv, name: e.target.value})} />
+              </div>
+              <div className="form-group">
+                <label className="form-label">نوع الأصل</label>
+                <select value={newInv.type} onChange={e => setNewInv({...newInv, type: e.target.value})}>
+                  {Object.entries(ASSET_TYPES).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
+                </select>
+              </div>
+              <div className="form-grid-2">
+                <div className="form-group">
+                  <label className="form-label">رأس المال المستثمر (ر.س)</label>
+                  <input type="number" required value={newInv.amountInvested} onChange={e => setNewInv({...newInv, amountInvested: e.target.value})} />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">القيمة الحالية (ر.س)</label>
+                  <input type="number" required value={newInv.currentValue} onChange={e => setNewInv({...newInv, currentValue: e.target.value})} />
+                </div>
+              </div>
+              <div className="flex justify-end gap-3 mt-6 pt-4 border-t border-solid" style={{ borderColor: 'var(--border)' }}>
+                <button type="button" onClick={() => setShowAdd(false)} className="btn btn-ghost">إلغاء</button>
+                <button type="submit" className="btn btn-primary">حفظ الأصل</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

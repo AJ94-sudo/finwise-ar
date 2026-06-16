@@ -166,6 +166,36 @@ export const settings = sqliteTable('settings', {
 export type Setting    = typeof settings.$inferSelect;
 export type NewSetting = typeof settings.$inferInsert;
 
+// ─── الوحدة 10: الاستثمارات ────────────────────────────────────────────────────────
+export const investments = sqliteTable('investments', {
+  id:            integer('id').primaryKey({ autoIncrement: true }),
+  userId:        integer('user_id').notNull().default(1),
+  name:          text('name').notNull(),
+  type:          text('type', { enum: ['stock', 'crypto', 'real_estate', 'fund', 'gold'] }).notNull(),
+  amountInvested:real('amount_invested').notNull().default(0),
+  currentValue:  real('current_value').notNull().default(0),
+  currency:      text('currency').default('SAR'),
+  purchasedAt:   text('purchased_at'),
+  notes:         text('notes'),
+  createdAt:     text('created_at').default(sql`(datetime('now'))`),
+});
+export type Investment    = typeof investments.$inferSelect;
+export type NewInvestment = typeof investments.$inferInsert;
+
+// ─── الوحدة 11: الربط البنكي (محاكاة) ──────────────────────────────────────────────
+export const bankAccounts = sqliteTable('bank_accounts', {
+  id:           integer('id').primaryKey({ autoIncrement: true }),
+  userId:       integer('user_id').notNull().default(1),
+  bankName:     text('bank_name').notNull(),
+  accountType:  text('account_type', { enum: ['checking', 'savings', 'credit'] }).default('checking'),
+  balance:      real('balance').notNull().default(0),
+  currency:     text('currency').default('SAR'),
+  lastSyncedAt: text('last_synced_at').default(sql`(datetime('now'))`),
+  createdAt:    text('created_at').default(sql`(datetime('now'))`),
+});
+export type BankAccount    = typeof bankAccounts.$inferSelect;
+export type NewBankAccount = typeof bankAccounts.$inferInsert;
+
 // ─── Plan definitions ─────────────────────────────────────────────────────────
 export type Plan = 'free' | 'pro' | 'premium';
 export const PLAN_LIMITS: Record<Plan, {
