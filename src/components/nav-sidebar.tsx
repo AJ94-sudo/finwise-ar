@@ -20,7 +20,6 @@ const NAV = [
   { href: '/fire',                icon: Flame,            label: 'حاسبة FIRE 🔥',      section: 'main' },
   { href: '/advisor',             icon: Sparkles,         label: 'المستشار الذكي 🤖',   section: 'tools' },
   { href: '/analytics',           icon: BarChart3,        label: 'التحليلات والتقارير', section: 'tools' },
-  { href: '/scanner',             icon: ScanLine,         label: 'قارئ الفواتير (AI)',  section: 'tools' },
   { href: '/subscriptions',       icon: Calendar,         label: 'إدارة الاشتراكات',   section: 'tools' },
   { href: '/transactions/import', icon: ArrowDownToLine,  label: 'استيراد العمليات',   section: 'tools' },
   { href: '/settings',            icon: Settings,         label: 'الإعدادات',         section: 'tools' },
