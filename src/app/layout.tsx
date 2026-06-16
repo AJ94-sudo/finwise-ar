@@ -52,6 +52,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         `}} />
       </head>
       <body className={noto.variable}>
+        <div className="bg-glow"></div>
+        <div className="bg-glow-2"></div>
         <AppShellWrapper appName={appName}>
           {children}
         </AppShellWrapper>

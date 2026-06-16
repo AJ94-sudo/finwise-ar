@@ -15,6 +15,7 @@ export default function FirePage() {
     inflationRate: 3, // 3%
     safeWithdrawalRate: 4, // 4% Rule
     currentAge: 30,
+    targetRetirementAge: 60, // سن التقاعد التقليدي
     baristaIncome: 0, // Income from part-time job during FIRE
   });
 
@@ -109,8 +110,9 @@ export default function FirePage() {
     const yearsToFire = months / 12;
     const fireAge = assumptions.currentAge + yearsToFire;
     const achievable = months < maxMonths && monthlySavings > 0;
+    const savedYears = assumptions.targetRetirementAge - fireAge;
 
-    return { fireNumber, yearsToFire, fireAge, chartData, achievable, monthlySavings, targetMonthlyExpenses };
+    return { fireNumber, yearsToFire, fireAge, chartData, achievable, monthlySavings, targetMonthlyExpenses, savedYears };
   }, [data, assumptions, fireType]);
 
   if (loading) return <div className="page-wrap"><div className="text-center py-20 text-muted">جارٍ تحميل وتدقيق البيانات...</div></div>;
@@ -224,6 +226,13 @@ export default function FirePage() {
                 </div>
               )}
 
+              <div className="form-group">
+                <label className="form-label text-xs flex items-center justify-between">
+                  <span>سن التقاعد المستهدف (التقليدي)</span>
+                </label>
+                <input type="number" value={assumptions.targetRetirementAge} onChange={e => handleAssumptionChange('targetRetirementAge', +e.target.value)} />
+              </div>
+
               <div className="p-3 rounded-lg border border-border/50 bg-black/5 space-y-3">
                 <div className="form-group">
                   <label className="form-label text-xs flex items-center justify-between">
@@ -277,6 +286,11 @@ export default function FirePage() {
                 <>
                   <div style={{ fontSize: '1.85rem', fontWeight: 800, color: 'var(--warning)' }}>{results.fireAge.toFixed(1)} <span style={{ fontSize: '1rem', fontWeight: 400 }}>سنة</span></div>
                   <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '0.5rem' }}>بعد {results.yearsToFire.toFixed(1)} سنوات من الآن</div>
+                  {results.savedYears > 0 && (
+                    <div className="mt-3 inline-block badge-green">
+                      ستتقاعد مبكراً بـ {results.savedYears.toFixed(1)} سنوات! 🎉
+                    </div>
+                  )}
                 </>
               ) : (
                 <div style={{ fontSize: '1.2rem', fontWeight: 700, color: 'var(--danger)', padding: '0.5rem 0' }}>مستحيل حالياً</div>
