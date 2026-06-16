@@ -16,7 +16,7 @@ export function AppShellWrapper({ children }: { children: React.ReactNode }) {
   }, [pathname]);
 
   // Public paths where the sidebar should NOT be shown
-  const isPublic = pathname === '/' || pathname.startsWith('/auth') || pathname.startsWith('/pricing');
+  const isPublic = pathname === '/' || pathname.startsWith('/auth') || pathname.startsWith('/pricing') || pathname.startsWith('/admin');
 
   if (isPublic) {
     return <>{children}</>;

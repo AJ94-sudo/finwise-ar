@@ -110,12 +110,16 @@ export function NavSidebar({ isOpen, onClose }: { isOpen?: boolean, onClose?: ()
             </Link>
           );
         })}
-        {authUser?.role === 'admin' && (
-          <Link href="/admin" className="nav-link" style={{ marginTop: '0.5rem', background: 'rgba(99,102,241,0.1)', color: '#a5b4fc', border: '1px solid rgba(99,102,241,0.2)' }}>
-            <Shield size={16} className="nav-icon" style={{ color: '#a5b4fc' }} />
-            <span style={{ flex: 1, fontSize: '0.855rem', fontWeight: 600 }}>لوحة الإدارة</span>
-          </Link>
-        )}
+        {authUser?.role === 'admin' && (() => {
+          const active = pathname.startsWith('/admin');
+          return (
+            <Link href="/admin" className={`nav-link ${active ? 'active' : ''}`} style={active ? {} : { marginTop: '0.5rem', border: '1px solid rgba(255,255,255,0.05)' }}>
+              <Shield size={16} className="nav-icon" style={{ color: active ? '#fff' : '#a5b4fc' }} />
+              <span style={{ flex: 1, fontSize: '0.855rem', fontWeight: 600, color: active ? '#fff' : '#a5b4fc' }}>لوحة الإدارة</span>
+              {active && <span style={{ width: 5, height: 5, borderRadius: '50%', background: 'rgba(255,255,255,0.7)', flexShrink: 0 }} />}
+            </Link>
+          );
+        })()}
       </nav>
 
       {/* ── Footer: User Card ── */}
