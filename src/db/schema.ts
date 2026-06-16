@@ -8,6 +8,7 @@ export const users = sqliteTable('users', {
   name:         text('name').notNull(),
   passwordHash: text('password_hash').notNull(),
   plan:         text('plan', { enum: ['free', 'pro', 'premium'] }).default('free'),
+  role:         text('role', { enum: ['user', 'admin'] }).default('user'),
   trialEndsAt:  text('trial_ends_at'),          // ISO date — null = no trial
   planExpiresAt:text('plan_expires_at'),         // ISO date — null = unlimited (mock)
   createdAt:    text('created_at').default(sql`(datetime('now'))`),

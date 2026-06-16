@@ -11,6 +11,7 @@ export async function GET() {
       planLabel: PLAN_LABELS[user.effectivePlan]?.ar || 'مجاني',
       trialEndsAt: user.trialEndsAt,
       planColor: PLAN_LABELS[user.effectivePlan]?.color || '#71717a',
+      role: user.role,
     },
   });
 }

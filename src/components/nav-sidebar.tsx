@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import {
   LayoutDashboard, TrendingUp, CreditCard,
   Target, PieChart, ArrowDownToLine,
-  Sun, Moon, Zap, BarChart3, LogOut, User, Calendar, Flame, Settings, ScanLine, X
+  Sun, Moon, Zap, BarChart3, LogOut, User, Calendar, Flame, Settings, ScanLine, X, Shield
 } from 'lucide-react';
 
 const NAV = [
@@ -26,7 +26,7 @@ const NAV = [
 
 const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 
-interface AuthUser { name: string; email: string; plan: string; planLabel: string; planColor: string; }
+interface AuthUser { name: string; email: string; plan: string; planLabel: string; planColor: string; role: string; }
 
 export function NavSidebar({ isOpen, onClose }: { isOpen?: boolean, onClose?: () => void }) {
   const pathname = usePathname();
@@ -110,6 +110,12 @@ export function NavSidebar({ isOpen, onClose }: { isOpen?: boolean, onClose?: ()
             </Link>
           );
         })}
+        {authUser?.role === 'admin' && (
+          <Link href="/admin" className="nav-link" style={{ marginTop: '0.5rem', background: 'rgba(99,102,241,0.1)', color: '#a5b4fc', border: '1px solid rgba(99,102,241,0.2)' }}>
+            <Shield size={16} className="nav-icon" style={{ color: '#a5b4fc' }} />
+            <span style={{ flex: 1, fontSize: '0.855rem', fontWeight: 600 }}>لوحة الإدارة</span>
+          </Link>
+        )}
       </nav>
 
       {/* ── Footer: User Card ── */}
