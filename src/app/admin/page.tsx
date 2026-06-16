@@ -96,22 +96,25 @@ export default async function AdminDashboardPage() {
             </tr>
           </thead>
           <tbody>
-            {recentUsers.map(u => (
-              <tr key={u.id} style={{ borderBottom: '1px solid var(--border)' }}>
-                <td style={{ padding: '1rem', fontSize: '0.9rem', fontWeight: 600 }}>{u.name}</td>
-                <td style={{ padding: '1rem', fontSize: '0.85rem', color: 'var(--text-muted)' }}>{u.email}</td>
-                <td style={{ padding: '1rem', fontSize: '0.85rem' }}>
-                  <span style={{ 
-                    padding: '0.2rem 0.5rem', borderRadius: 4, fontWeight: 600, fontSize: '0.75rem',
-                    background: u.plan === 'premium' ? 'rgba(251,191,36,0.1)' : u.plan === 'pro' ? 'rgba(52,211,153,0.1)' : 'var(--bg-body)',
-                    color: u.plan === 'premium' ? '#fbbf24' : u.plan === 'pro' ? '#34d399' : 'var(--text-muted)'
-                  }}>
-                    {u.plan.toUpperCase()}
-                  </span>
-                </td>
-                <td style={{ padding: '1rem', fontSize: '0.85rem', color: 'var(--text-muted)' }}>{u.createdAt?.split(' ')[0]}</td>
-              </tr>
-            ))}
+            {recentUsers.map(u => {
+              const plan = u.plan || 'free';
+              return (
+                <tr key={u.id} style={{ borderBottom: '1px solid var(--border)' }}>
+                  <td style={{ padding: '1rem', fontSize: '0.9rem', fontWeight: 600 }}>{u.name}</td>
+                  <td style={{ padding: '1rem', fontSize: '0.85rem', color: 'var(--text-muted)' }}>{u.email}</td>
+                  <td style={{ padding: '1rem', fontSize: '0.85rem' }}>
+                    <span style={{ 
+                      padding: '0.2rem 0.5rem', borderRadius: 4, fontWeight: 600, fontSize: '0.75rem',
+                      background: plan === 'premium' ? 'rgba(251,191,36,0.1)' : plan === 'pro' ? 'rgba(52,211,153,0.1)' : 'var(--bg-body)',
+                      color: plan === 'premium' ? '#fbbf24' : plan === 'pro' ? '#34d399' : 'var(--text-muted)'
+                    }}>
+                      {plan.toUpperCase()}
+                    </span>
+                  </td>
+                  <td style={{ padding: '1rem', fontSize: '0.85rem', color: 'var(--text-muted)' }}>{u.createdAt?.split(' ')[0]}</td>
+                </tr>
+              );
+            })}
             {recentUsers.length === 0 && (
               <tr>
                 <td colSpan={4} style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-muted)' }}>لا يوجد مسجلين جدد</td>
