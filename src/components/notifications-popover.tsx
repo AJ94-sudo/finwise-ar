@@ -71,8 +71,9 @@ export function NotificationsPopover() {
           <div style={{ position: 'fixed', inset: 0, zIndex: 40 }} onClick={() => setOpen(false)} />
           <div style={{
             position: 'absolute', top: 'calc(100% + 15px)', right: -10, width: 320,
-            background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 12,
-            boxShadow: '0 10px 40px rgba(0,0,0,0.2)', zIndex: 50, overflow: 'hidden'
+            background: 'var(--bg-elevated)', border: '1px solid var(--border)', borderRadius: 12,
+            boxShadow: '0 10px 40px rgba(0,0,0,0.3)', zIndex: 50, overflow: 'hidden',
+            backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)'
           }}>
             <div style={{ padding: '1rem', borderBottom: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <span style={{ fontWeight: 700, fontSize: '0.9rem' }}>الإشعارات</span>

@@ -60,42 +60,42 @@
   --r-btn:       12px;
 }
 
-/* ── Light Theme — Premium SaaS Modern ────────────────────────────────────────── */
+/* ── Light Theme — Premium Soft Gray ────────────────────────────────────────── */
 [data-theme="light"] {
   color-scheme: light;
 
-  /* Backgrounds — Crisp, modern white/gray */
-  --bg-base:      #f4f4f5;   /* zinc-100 — main bg */
-  --bg-surface:   #ffffff;
-  --bg-card:      #ffffff;   /* card surface */
-  --bg-elevated:  #f8fafc;
-  --bg-hover:     #f1f5f9;
-  --bg-input:     #ffffff;
+  /* Backgrounds — Soft Grays (Not bright white) */
+  --bg-base:      #E5E7EB;   /* gray-200 — main bg */
+  --bg-surface:   #F3F4F6;   /* gray-100 */
+  --bg-card:      rgba(243, 244, 246, 0.75);   /* glass card */
+  --bg-elevated:  #FFFFFF;   /* solid white for elevated elements */
+  --bg-hover:     #D1D5DB;   /* gray-300 */
+  --bg-input:     #FFFFFF;
 
   /* Borders */
-  --border:        #e4e4e7;   /* zinc-200 */
-  --border-strong: #d4d4d8;   /* zinc-300 */
-  --border-focus:  #6366f1;   /* indigo-500 */
+  --border:        #D1D5DB;   /* gray-300 */
+  --border-strong: #9CA3AF;   /* gray-400 */
+  --border-focus:  #8b5cf6;
 
-  /* Accent — Vibrant Indigo to match brand */
-  --accent:        #6366f1;   /* indigo-500 */
-  --accent-hover:  #4f46e5;   /* indigo-600 */
-  --accent-dim:    rgba(99,102,241,0.12);
-  --accent-text:   #4338ca;   /* indigo-700 */
-  --accent-glow:   rgba(99,102,241,0.25);
+  /* Accent — Deep Violet */
+  --accent:        #8b5cf6;
+  --accent-hover:  #7c3aed;
+  --accent-dim:    rgba(139, 92, 246, 0.15);
+  --accent-text:   #6d28d9;
+  --accent-glow:   rgba(139, 92, 246, 0.3);
 
-  /* Text — Deep, high-contrast darks */
-  --text-primary:   #09090b;   /* zinc-950 */
-  --text-secondary: #3f3f46;   /* zinc-700 */
-  --text-muted:     #71717a;   /* zinc-500 */
-  --text-disabled:  #a1a1aa;   /* zinc-400 */
+  /* Text — Soft Dark Colors */
+  --text-primary:   #1F2937;   /* gray-800 */
+  --text-secondary: #4B5563;   /* gray-600 */
+  --text-muted:     #6B7280;   /* gray-500 */
+  --text-disabled:  #9CA3AF;   /* gray-400 */
 
-  /* Sidebar — Distinct Dark Premium Look in Light Mode */
-  --sidebar-bg:     #0f172a;   /* slate-900 */
-  --sidebar-border: #1e293b;   /* slate-800 */
+  /* Sidebar — Keeps a distinct dark premium look even in Light Mode */
+  --sidebar-bg:     #111827;   /* gray-900 */
+  --sidebar-border: #1F2937;   /* gray-800 */
 
   /* Modal */
-  --modal-bg: #ffffff;
+  --modal-bg: #F3F4F6;
 
   /* Semantic */
   --positive: #10b981;   /* emerald-500 */
