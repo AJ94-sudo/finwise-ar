@@ -18,7 +18,6 @@ const NAV = [
   { href: '/budget',              icon: PieChart,         label: 'الميزانية الصفرية',  section: 'main' },
   { href: '/goals',               icon: Target,           label: 'أهداف الادخار',      section: 'main' },
   { href: '/investments',         icon: TrendingUp,       label: 'محفظة الاستثمارات', section: 'main' },
-  { href: '/banks',               icon: Landmark,         label: 'الحسابات البنكية',  section: 'main' },
   { href: '/fire',                icon: Flame,            label: 'حاسبة FIRE 🔥',      section: 'main' },
   { href: '/advisor',             icon: Sparkles,         label: 'المستشار الذكي 🤖',   section: 'tools' },
   { href: '/challenges',          icon: Trophy,           label: 'التحديات والجوائز 🏆', section: 'tools' },
