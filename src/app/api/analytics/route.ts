@@ -1,6 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
 import { incomeSources, additionalIncome, debts, projectsFunds, budgetAllocations } from '@/db/schema';
+import { eq } from 'drizzle-orm';
+import { cookies } from 'next/headers';
+async function getUserId() {
+  const cookieStore = await cookies();
+  const token = cookieStore.get('fw_session')?.value;
+  if (!token) return 1;
+  try {
+    const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+    return payload.userId || 1;
+  } catch {
+    return 1;
+  }
+}
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 const TRANSPORT = 700;
@@ -127,17 +140,18 @@ function project10Years(monthlySavings: number, currentNetWorth: number, annualR
 
 // ─── GET /api/analytics ───────────────────────────────────────────────────────
 export async function GET(req: NextRequest) {
+  const userId = await getUserId();
   try {
     const now = new Date();
     const month = now.getMonth() + 1;
     const year = now.getFullYear();
 
     const [allIncome, allAdditional, allDebts, allFunds, allocations] = await Promise.all([
-      await db.select().from(incomeSources).all(),
-      await db.select().from(additionalIncome).all(),
-      await db.select().from(debts).all(),
-      await db.select().from(projectsFunds).all(),
-      await db.select().from(budgetAllocations).all(),
+      db.select().from(incomeSources).where(eq(incomeSources.userId, userId)).all(),
+      db.select().from(additionalIncome).where(eq(additionalIncome.userId, userId)).all(),
+      db.select().from(debts).where(eq(debts.userId, userId)).all(),
+      db.select().from(projectsFunds).where(eq(projectsFunds.userId, userId)).all(),
+      db.select().from(budgetAllocations).where(eq(budgetAllocations.userId, userId)).all(),
     ]);
 
     // ── Income ────────────────────────────────────────────────────────────────
