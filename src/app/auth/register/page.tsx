@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Eye, EyeOff, Zap, Lock, Mail, User, CheckCircle } from 'lucide-react';
+import { Eye, EyeOff, Zap, Lock, Mail, User, CheckCircle, Gift } from 'lucide-react';
 
 const Field = ({ label, icon: Icon, children }: { label: string; icon: React.ElementType; children: React.ReactNode }) => (
   <div style={{ display: 'flex', flexDirection: 'column', gap: '0.375rem' }}>
@@ -20,6 +20,7 @@ export default function RegisterPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
+  const [referralCode, setReferralCode] = useState('');
   const [showPass, setShowPass] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -34,7 +35,7 @@ export default function RegisterPage() {
       const res = await fetch('/api/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, password }),
+        body: JSON.stringify({ name, email, password, referralCode }),
       });
       const data = await res.json();
       if (!res.ok) { setError(data.error || 'خطأ في إنشاء الحساب'); setLoading(false); return; }
@@ -98,6 +99,12 @@ export default function RegisterPage() {
 
             <Field label="تأكيد كلمة المرور" icon={Lock}>
               <input type="password" required value={confirm} onChange={e => setConfirm(e.target.value)} placeholder="••••••••" style={inputStyle}
+                onFocus={e => (e.target.style.borderColor = '#6366f1')}
+                onBlur={e => (e.target.style.borderColor = 'var(--border-strong)')} />
+            </Field>
+
+            <Field label="كود الدعوة (اختياري)" icon={Gift}>
+              <input type="text" value={referralCode} onChange={e => setReferralCode(e.target.value)} placeholder="مثال: FW1234AB" style={inputStyle}
                 onFocus={e => (e.target.style.borderColor = '#6366f1')}
                 onBlur={e => (e.target.style.borderColor = 'var(--border-strong)')} />
             </Field>

@@ -7,7 +7,7 @@ import { NotificationsPopover } from '@/components/notifications-popover';
 import {
   LayoutDashboard, TrendingUp, CreditCard,
   Target, PieChart, ArrowDownToLine,
-  Sun, Moon, Zap, BarChart3, LogOut, User, Calendar, Flame, Settings, ScanLine, X, Shield, Sparkles, Landmark
+  Sun, Moon, Zap, BarChart3, LogOut, User, Calendar, Flame, Settings, ScanLine, X, Shield, Sparkles, Landmark, Trophy
 } from 'lucide-react';
 
 const NAV = [
@@ -21,6 +21,7 @@ const NAV = [
   { href: '/banks',               icon: Landmark,         label: 'الحسابات البنكية',  section: 'main' },
   { href: '/fire',                icon: Flame,            label: 'حاسبة FIRE 🔥',      section: 'main' },
   { href: '/advisor',             icon: Sparkles,         label: 'المستشار الذكي 🤖',   section: 'tools' },
+  { href: '/challenges',          icon: Trophy,           label: 'التحديات والجوائز 🏆', section: 'tools' },
   { href: '/analytics',           icon: BarChart3,        label: 'التحليلات والتقارير', section: 'tools' },
   { href: '/subscriptions',       icon: Calendar,         label: 'إدارة الاشتراكات',   section: 'tools' },
   { href: '/transactions/import', icon: ArrowDownToLine,  label: 'استيراد العمليات',   section: 'tools' },

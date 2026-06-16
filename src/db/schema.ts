@@ -11,6 +11,10 @@ export const users = sqliteTable('users', {
   role:         text('role', { enum: ['user', 'admin'] }).default('user'),
   trialEndsAt:  text('trial_ends_at'),          // ISO date — null = no trial
   planExpiresAt:text('plan_expires_at'),         // ISO date — null = unlimited (mock)
+  points:       integer('points').default(0),
+  level:        text('level').default('مبتدئ'),
+  referralCode: text('referral_code').unique(),
+  referredBy:   integer('referred_by'),
   createdAt:    text('created_at').default(sql`(datetime('now'))`),
 });
 
@@ -206,3 +210,29 @@ export const PLAN_LIMITS: Record<Plan, {
   pro:     { incomeSources: 99, projects: 5,  debts: 99,  analytics: true,  snowball: true,  fire: true,  alerts: true,  export: false },
   premium: { incomeSources: 99, projects: 99, debts: 99,  analytics: true,  snowball: true,  fire: true,  alerts: true,  export: true },
 };
+
+// ─── الوحدة 12: التلعيب والتحديات ─────────────────────────────────────────────
+export const challenges = sqliteTable('challenges', {
+  id:          integer('id').primaryKey({ autoIncrement: true }),
+  name:        text('name').notNull(),
+  description: text('description').notNull(),
+  points:      integer('points').notNull().default(100),
+  icon:        text('icon').default('trophy'),
+  isActive:    integer('is_active', { mode: 'boolean' }).default(true),
+  createdAt:   text('created_at').default(sql`(datetime('now'))`),
+});
+
+export const userChallenges = sqliteTable('user_challenges', {
+  id:          integer('id').primaryKey({ autoIncrement: true }),
+  userId:      integer('user_id').notNull().default(1),
+  challengeId: integer('challenge_id').notNull(),
+  status:      text('status', { enum: ['active', 'completed', 'abandoned'] }).default('active'),
+  progress:    integer('progress').default(0), // percentage 0-100
+  completedAt: text('completed_at'),
+  joinedAt:    text('joined_at').default(sql`(datetime('now'))`),
+});
+
+export type Challenge       = typeof challenges.$inferSelect;
+export type NewChallenge    = typeof challenges.$inferInsert;
+export type UserChallenge   = typeof userChallenges.$inferSelect;
+export type NewUserChallenge= typeof userChallenges.$inferInsert;

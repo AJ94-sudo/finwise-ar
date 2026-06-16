@@ -7,7 +7,7 @@ import { signToken, getSessionCookieOptions, PLAN_LABELS } from '@/lib/auth';
 
 export async function POST(req: NextRequest) {
   try {
-    const { email, name, password } = await req.json();
+    const { email, name, password, referralCode } = await req.json();
 
     const allowReg = await db.select().from(settings).where(eq(settings.key, 'allow_registration')).get();
     if (allowReg && allowReg.value === 'false') {
@@ -30,6 +30,21 @@ export async function POST(req: NextRequest) {
 
     // Trial: 14 days pro
     const trialEndsAt = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString();
+    
+    // Referral Logic
+    let referredById = null;
+    let initialPoints = 0;
+    if (referralCode) {
+      const referrer = await db.select().from(users).where(eq(users.referralCode, referralCode)).get();
+      if (referrer) {
+        referredById = referrer.id;
+        initialPoints = 500; // Bonus for signing up via referral
+        // Reward the referrer
+        await db.update(users).set({ points: (referrer.points || 0) + 500 }).where(eq(users.id, referrer.id));
+      }
+    }
+
+    const myReferralCode = 'FW' + Math.random().toString(36).substring(2, 8).toUpperCase();
 
     // Create user
     const result = await db.insert(users).values({
@@ -38,6 +53,9 @@ export async function POST(req: NextRequest) {
       passwordHash,
       plan: 'free',
       trialEndsAt,
+      referralCode: myReferralCode,
+      referredBy: referredById,
+      points: initialPoints
     }).returning();
 
     // Create JWT
