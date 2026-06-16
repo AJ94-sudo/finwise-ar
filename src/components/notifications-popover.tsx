@@ -70,7 +70,7 @@ export function NotificationsPopover() {
         <>
           <div style={{ position: 'fixed', inset: 0, zIndex: 40 }} onClick={() => setOpen(false)} />
           <div style={{
-            position: 'absolute', top: 'calc(100% + 10px)', left: 0, width: 320,
+            position: 'absolute', top: 'calc(100% + 15px)', right: -10, width: 320,
             background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 12,
             boxShadow: '0 10px 40px rgba(0,0,0,0.2)', zIndex: 50, overflow: 'hidden'
           }}>

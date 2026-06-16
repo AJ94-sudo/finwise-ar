@@ -92,7 +92,7 @@ export default function ProjectsPage() {
         <section style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:14, padding:'1.25rem', width:'100%' }}>
           <div style={{ display:'flex', alignItems:'center', gap:'0.625rem', marginBottom:'1rem' }}>
             <Home size={18} style={{ color:'#fbbf24' }} />
-            <h2 style={{ fontWeight:700, fontSize:'0.95rem', color:'var(--text-primary)' }}>مشاريع طويلة الأمد</h2>
+            <h2 style={{ fontWeight:700, fontSize:'0.95rem', color:'var(--text-primary)' }}>المشاريع</h2>
             <span className="badge badge-yellow">{projects.length}</span>
           </div>
           <div className="space-y-3">
@@ -114,44 +114,6 @@ export default function ProjectsPage() {
                       <Pencil size={13} />
                     </button>
                     <button className="btn btn-danger btn-icon" onClick={() => remove(p.id)}>
-                      <Trash2 size={13} />
-                    </button>
-                  </>
-                }
-              />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* Savings Funds */}
-      {funds.length > 0 && (
-        <section style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:14, padding:'1.25rem', width:'100%' }}>
-          <div style={{ display:'flex', alignItems:'center', gap:'0.625rem', marginBottom:'1rem' }}>
-            <PiggyBank size={18} style={{ color:'#8b5cf6' }} />
-            <h2 style={{ fontWeight:700, fontSize:'0.95rem', color:'var(--text-primary)' }}>صناديق الادخار</h2>
-            <span className="badge badge-indigo">{funds.length}</span>
-          </div>
-          <div className="space-y-3">
-            {funds.map(f => (
-              <ProgressBar
-                key={f.id}
-                label={f.name}
-                current={f.currentAmount}
-                target={f.targetAmount}
-                color={f.color}
-                owner={f.owner}
-                monthlyContrib={f.monthlyContrib}
-                monthsLeft={f.monthsLeft}
-                requiredMonthly={f.requiredMonthly}
-                actions={
-                  <>
-                    {f.isCompleted && <CheckCircle size={16} style={{ color:'#34d399' }} />}
-                    <button className="btn btn-ghost btn-icon"
-                      onClick={() => { setEditing(f); setModal(true); }}>
-                      <Pencil size={13} />
-                    </button>
-                    <button className="btn btn-danger btn-icon" onClick={() => remove(f.id)}>
                       <Trash2 size={13} />
                     </button>
                   </>
