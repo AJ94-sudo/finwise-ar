@@ -982,7 +982,7 @@ select option { background: var(--modal-bg); color: var(--text-primary); }
   }
 }
 
-/* -- Mobile Responsiveness -------------------------------------------------- */
+/* -- Mobile Responsiveness (Linear/Premium Adjustments) -------------------- */
 @media (max-width: 1024px) {
   .app-shell {
     flex-direction: column;
@@ -1009,7 +1009,8 @@ select option { background: var(--modal-bg); color: var(--text-primary); }
   .sidebar-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(0,0,0,0.5);
+    background: rgba(0,0,0,0.8);
+    backdrop-filter: blur(4px);
     z-index: 90;
     opacity: 0;
     pointer-events: none;
@@ -1022,18 +1023,18 @@ select option { background: var(--modal-bg); color: var(--text-primary); }
 
   .main-scroll {
     border-radius: 0;
-    border-top-left-radius: 20px;
-    border-top-right-radius: 20px;
-    margin-top: 10px; /* space after header */
-    border-left: none; border-right: none; border-bottom: none;
+    margin-top: 0;
+    padding-top: 60px; /* Space for fixed mobile header */
+    border: none;
+    height: 100vh;
   }
 
   .page-wrap {
-    padding: 1.25rem 1rem;
+    padding: 1rem;
   }
 
   /* Grids */
-  .grid-4, .grid-3 { grid-template-columns: repeat(2, 1fr); }
+  .grid-4, .grid-3 { grid-template-columns: repeat(2, 1fr); gap: 1rem; }
 }
 
 @media (max-width: 640px) {
@@ -1049,17 +1050,30 @@ select option { background: var(--modal-bg); color: var(--text-primary); }
   /* Tables */
   table { width: 100%; min-width: 600px; }
   .table-wrapper { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  
+  /* Cards on small mobile */
+  .card, .stat-card, .glass, .glass-card { padding: 1.25rem; }
 }
 
 .mobile-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 80;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 1rem 1.25rem;
-  background: var(--bg-base);
+  padding: 0.75rem 1rem;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
 }
+[data-theme="light"] .mobile-header { background: rgba(255, 255, 255, 0.8); }
+
 .mobile-header-btn {
-  background: var(--bg-elevated);
+  background: transparent;
   color: var(--text-primary);
   border: 1px solid var(--border);
   padding: 0.5rem;
