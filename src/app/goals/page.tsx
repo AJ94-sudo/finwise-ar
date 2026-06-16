@@ -194,50 +194,50 @@ export default function GoalsPage() {
             <h2 className="font-bold text-lg mb-6">
               {editing.id ? 'تعديل الهدف' : 'إضافة هدف جديد'}
             </h2>
-            <div className="form-grid">
-              <div>
+            <div className="space-y-4">
+              <div className="form-group">
                 <label className="form-label">الاسم</label>
                 <input placeholder="مثال: شراء سيارة"
                   value={editing.name || ''}
                   onChange={e => set('name', e.target.value)} />
               </div>
-              <div>
+              <div className="form-group">
                 <label className="form-label">المستفيد (اختياري)</label>
                 <input placeholder="مثال: العائلة"
                   value={editing.owner || ''}
                   onChange={e => set('owner', e.target.value)} />
               </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
+              <div className="grid-2">
+                <div className="form-group">
                   <label className="form-label">الهدف المالي (ر.س)</label>
                   <input type="number" min="0" placeholder="120000"
                     value={editing.targetAmount || ''}
                     onChange={e => set('targetAmount', Number(e.target.value))} />
                 </div>
-                <div>
+                <div className="form-group">
                   <label className="form-label">المُجمَّع حتى الآن (ر.س)</label>
                   <input type="number" min="0" placeholder="18500"
                     value={editing.currentAmount || ''}
                     onChange={e => set('currentAmount', Number(e.target.value))} />
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div className="col-span-2">
-                  <label className="form-label">الاشتراك الشهري المخطط (ر.س)</label>
-                  <input type="number" min="0" placeholder="1500"
-                    value={editing.monthlyContrib || ''}
-                    onChange={e => set('monthlyContrib', Number(e.target.value))} />
-                </div>
+              <div className="form-group">
+                <label className="form-label">الاشتراك الشهري المخطط (ر.س)</label>
+                <input type="number" min="0" placeholder="1500"
+                  value={editing.monthlyContrib || ''}
+                  onChange={e => set('monthlyContrib', Number(e.target.value))} />
               </div>
-              <div>
+              <div className="form-group">
                 <label className="form-label">اللون المميز</label>
-                <div className="flex gap-2 flex-wrap">
+                <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
                   {COLORS.map(c => (
                     <button key={c} onClick={() => set('color', c)}
-                      className="w-8 h-8 rounded-full border-2 transition-transform hover:scale-110"
+                      className="transition-transform hover:scale-110"
                       style={{
-                        background: c,
-                        borderColor: editing.color === c ? 'white' : 'transparent',
+                        width: 32, height: 32, borderRadius: '50%',
+                        border: editing.color === c ? '3px solid #fff' : '2px solid transparent',
+                        boxShadow: editing.color === c ? '0 0 0 2px var(--text-primary)' : 'none',
+                        background: c, cursor: 'pointer', padding: 0
                       }} />
                   ))}
                 </div>
