@@ -30,11 +30,20 @@ export default function ProjectsPage() {
 
   const save = async () => {
     const method = editing.id ? 'PUT' : 'POST';
-    await fetch('/api/projects', {
-      method, headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(editing),
-    });
-    setModal(false); setEditing(EMPTY); load();
+    try {
+      const res = await fetch('/api/projects', {
+        method, headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(editing),
+      });
+      if (!res.ok) {
+        const data = await res.json();
+        alert('خطأ: ' + (data.error || 'فشل الحفظ'));
+        return;
+      }
+      setModal(false); setEditing(EMPTY); load();
+    } catch (e: any) {
+      alert('خطأ في الاتصال: ' + e.message);
+    }
   };
 
   const remove = async (id: number) => {

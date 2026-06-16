@@ -86,15 +86,25 @@ export async function PUT(req: any) {
   const userId = await getUserId();
   try {
     const body = await req.json();
-    const { id, ...fields } = body;
+    const { id, name, type, targetAmount, currentAmount, monthlyContrib, targetDate, description, owner, color } = body;
     if (!id) return NextResponse.json({ error: 'المعرف مطلوب' }, { status: 400 });
-    if (fields.targetAmount) fields.targetAmount = Number(fields.targetAmount);
-    if (fields.currentAmount !== undefined) fields.currentAmount = Number(fields.currentAmount);
-    if (fields.monthlyContrib !== undefined) fields.monthlyContrib = Number(fields.monthlyContrib);
+    
+    const fields: any = {};
+    if (name !== undefined) fields.name = name;
+    if (type !== undefined) fields.type = type;
+    if (targetAmount !== undefined) fields.targetAmount = Number(targetAmount);
+    if (currentAmount !== undefined) fields.currentAmount = Number(currentAmount);
+    if (monthlyContrib !== undefined) fields.monthlyContrib = Number(monthlyContrib);
+    if (targetDate !== undefined) fields.targetDate = targetDate || null;
+    if (description !== undefined) fields.description = description || null;
+    if (owner !== undefined) fields.owner = owner || null;
+    if (color !== undefined) fields.color = color;
+
     const result = await db.update(projectsFunds).set(fields).where(and(eq(projectsFunds.id, Number(id)), eq(projectsFunds.userId, userId))).returning().get();
     return NextResponse.json(result);
-  } catch (e) {
-    return NextResponse.json({ error: 'فشل التعديل' }, { status: 500 });
+  } catch (e: any) {
+    console.error('PROJECTS PUT ERROR:', e);
+    return NextResponse.json({ error: 'فشل التعديل', details: String(e) }, { status: 500 });
   }
 }
 

@@ -82,8 +82,25 @@ export async function POST(req: Request) {
     try {
       result = await chat.sendMessage(message);
     } catch (modelError: any) {
-      console.warn('Gemini 1.5 failed, falling back to gemini-pro:', modelError);
-      const fallbackModel = genAI.getGenerativeModel({ model: 'gemini-pro' });
+      console.warn('Gemini 1.5 failed, attempting auto-discovery:', modelError);
+      
+      // Auto-discover models
+      const fetchRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`);
+      const data = await fetchRes.json();
+      
+      let fallbackModelName = 'gemini-1.5-flash';
+      if (data && data.models) {
+        const validModel = data.models.find((m: any) => 
+          m.name.includes('gemini') && 
+          m.supportedGenerationMethods.includes('generateContent')
+        );
+        if (validModel) {
+          fallbackModelName = validModel.name.replace('models/', '');
+        }
+      }
+
+      console.log('Using discovered model:', fallbackModelName);
+      const fallbackModel = genAI.getGenerativeModel({ model: fallbackModelName });
       const fallbackChat = fallbackModel.startChat({
         history: [
           { role: 'user', parts: [{ text: systemPrompt }] },
