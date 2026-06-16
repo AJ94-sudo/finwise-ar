@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/db';
 import { bankAccounts } from '@/db/schema';
-import { eq } from 'drizzle-orm';
+import { eq, and } from 'drizzle-orm';
 import { cookies } from 'next/headers';
 
 async function getUserId() {
@@ -54,7 +54,7 @@ export async function DELETE(req: Request) {
 
   try {
     const { id } = await req.json();
-    await db.delete(bankAccounts).where(eq(bankAccounts.id, id)).run();
+    await db.delete(bankAccounts).where(and(eq(bankAccounts.id, id), eq(bankAccounts.userId, userId))).run();
     return NextResponse.json({ success: true });
   } catch (error) {
     return NextResponse.json({ error: String(error) }, { status: 500 });
