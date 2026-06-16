@@ -25,7 +25,7 @@ export function AppShellWrapper({ children, appName = 'FinWise AR' }: { children
   return (
     <div className="app-shell">
       {/* Mobile Header */}
-      <div className="mobile-header flex items-center justify-between lg:hidden w-full p-4 bg-[var(--bg-surface)] rounded-xl border border-[var(--border)]">
+      <div className="mobile-header lg:hidden" style={{ display: 'flex' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
           <div style={{
             width: 30, height: 30, borderRadius: 8,
