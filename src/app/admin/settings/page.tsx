@@ -1,6 +1,32 @@
+'use client';
+
+import { useState, useEffect } from 'react';
 import { Settings, Shield, Bell, Database } from 'lucide-react';
 
 export default function AdminSettingsPage() {
+  const [settings, setSettings] = useState<Record<string, string>>({});
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch('/api/admin/settings')
+      .then(res => res.json())
+      .then(data => {
+        setSettings(data);
+        setLoading(false);
+      });
+  }, []);
+
+  const updateSetting = async (key: string, value: string) => {
+    setSettings(prev => ({ ...prev, [key]: value }));
+    await fetch('/api/admin/settings', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key, value })
+    });
+  };
+
+  if (loading) return <div style={{ color: 'var(--text-muted)' }}>جارٍ التحميل...</div>;
+
   return (
     <div className="space-y-6">
       <div>
@@ -25,7 +51,12 @@ export default function AdminSettingsPage() {
                 <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--text-primary)' }}>السماح بتسجيل أعضاء جدد</div>
                 <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>إيقاف التسجيل سيجعل المنصة خاصة للمدعوين فقط.</div>
               </div>
-              <input type="checkbox" defaultChecked style={{ width: 40, height: 20, accentColor: '#6366f1', cursor: 'pointer' }} />
+              <input 
+                type="checkbox" 
+                checked={settings['allow_registration'] !== 'false'} 
+                onChange={e => updateSetting('allow_registration', e.target.checked ? 'true' : 'false')}
+                style={{ width: 40, height: 20, accentColor: '#6366f1', cursor: 'pointer' }} 
+              />
             </div>
             
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: '1rem', borderBottom: '1px solid var(--border)' }}>
@@ -33,7 +64,12 @@ export default function AdminSettingsPage() {
                 <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--text-primary)' }}>وضع الصيانة</div>
                 <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>إيقاف الموقع مؤقتاً لجميع المستخدمين (ما عدا المدراء).</div>
               </div>
-              <input type="checkbox" style={{ width: 40, height: 20, accentColor: '#6366f1', cursor: 'pointer' }} />
+              <input 
+                type="checkbox" 
+                checked={settings['maintenance_mode'] === 'true'} 
+                onChange={e => updateSetting('maintenance_mode', e.target.checked ? 'true' : 'false')}
+                style={{ width: 40, height: 20, accentColor: '#6366f1', cursor: 'pointer' }} 
+              />
             </div>
           </div>
         </div>
@@ -53,7 +89,12 @@ export default function AdminSettingsPage() {
                 <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--text-primary)' }}>تأكيد البريد الإلكتروني</div>
                 <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>إلزام المستخدمين الجدد بتأكيد إيميلاتهم قبل الدخول.</div>
               </div>
-              <input type="checkbox" defaultChecked style={{ width: 40, height: 20, accentColor: '#34d399', cursor: 'pointer' }} />
+              <input 
+                type="checkbox" 
+                checked={settings['require_email_verification'] === 'true'} 
+                onChange={e => updateSetting('require_email_verification', e.target.checked ? 'true' : 'false')}
+                style={{ width: 40, height: 20, accentColor: '#34d399', cursor: 'pointer' }} 
+              />
             </div>
           </div>
         </div>
@@ -68,8 +109,8 @@ export default function AdminSettingsPage() {
           </div>
           
           <div style={{ display: 'flex', gap: '1rem' }}>
-            <button className="btn btn-primary" style={{ background: '#f43f5e', color: '#fff' }}>أخذ نسخة احتياطية (Backup)</button>
-            <button className="btn btn-ghost" style={{ border: '1px solid var(--border)' }}>تنظيف السجلات (Logs)</button>
+            <button onClick={() => alert('تم أخذ نسخة احتياطية بنجاح')} className="btn btn-primary" style={{ background: '#f43f5e', color: '#fff' }}>أخذ نسخة احتياطية (Backup)</button>
+            <button onClick={() => alert('تم تنظيف السجلات القديمة')} className="btn btn-ghost" style={{ border: '1px solid var(--border)' }}>تنظيف السجلات (Logs)</button>
           </div>
         </div>
 

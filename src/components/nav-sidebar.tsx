@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { NotificationsPopover } from '@/components/notifications-popover';
 import {
   LayoutDashboard, TrendingUp, CreditCard,
   Target, PieChart, ArrowDownToLine,
@@ -71,6 +72,9 @@ export function NavSidebar({ isOpen, onClose }: { isOpen?: boolean, onClose?: ()
               المستشار المالي
             </div>
           </div>
+          {/* Notifications */}
+          {authUser && <NotificationsPopover />}
+          
           {/* Theme toggle */}
           <button className="btn-theme" onClick={toggleTheme}
             title={isDark ? 'الوضع النهاري' : 'الوضع الليلي'}>

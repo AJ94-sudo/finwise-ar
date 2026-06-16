@@ -1,13 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import { db } from '@/db';
-import { users } from '@/db/schema';
+import { users, settings } from '@/db/schema';
 import { eq } from 'drizzle-orm';
 import { signToken, getSessionCookieOptions, PLAN_LABELS } from '@/lib/auth';
 
 export async function POST(req: NextRequest) {
   try {
     const { email, name, password } = await req.json();
+
+    const allowReg = await db.select().from(settings).where(eq(settings.key, 'allow_registration')).get();
+    if (allowReg && allowReg.value === 'false') {
+      return NextResponse.json({ error: 'عذراً، التسجيل موقوف حالياً من قبل الإدارة.' }, { status: 403 });
+    }
 
     if (!email || !name || !password)
       return NextResponse.json({ error: 'جميع الحقول مطلوبة' }, { status: 400 });

@@ -143,6 +143,29 @@ export type NewTransaction      = typeof transactions.$inferInsert;
 export type Subscription        = typeof subscriptions.$inferSelect;
 export type NewSubscription     = typeof subscriptions.$inferInsert;
 
+// ─── الوحدة 8: الإشعارات ──────────────────────────────────────────────────────────
+export const notifications = sqliteTable('notifications', {
+  id:        integer('id').primaryKey({ autoIncrement: true }),
+  userId:    integer('user_id').notNull(),
+  title:     text('title').notNull(),
+  message:   text('message').notNull(),
+  type:      text('type', { enum: ['info', 'warning', 'success', 'system'] }).default('info'),
+  isRead:    integer('is_read', { mode: 'boolean' }).default(false),
+  link:      text('link'), // optional URL to redirect to
+  createdAt: text('created_at').default(sql`(datetime('now'))`),
+});
+export type Notification    = typeof notifications.$inferSelect;
+export type NewNotification = typeof notifications.$inferInsert;
+
+// ─── الوحدة 9: إعدادات النظام ─────────────────────────────────────────────────────
+export const settings = sqliteTable('settings', {
+  key:       text('key').primaryKey(), // e.g. 'allow_registration', 'maintenance_mode'
+  value:     text('value').notNull(),  // e.g. 'true', 'false', '0', '1'
+  updatedAt: text('updated_at').default(sql`(datetime('now'))`),
+});
+export type Setting    = typeof settings.$inferSelect;
+export type NewSetting = typeof settings.$inferInsert;
+
 // ─── Plan definitions ─────────────────────────────────────────────────────────
 export type Plan = 'free' | 'pro' | 'premium';
 export const PLAN_LIMITS: Record<Plan, {
