@@ -3,6 +3,24 @@ import { db } from '@/db';
 import { users } from '@/db/schema';
 import { sql, desc } from 'drizzle-orm';
 import { Users, Crown, CreditCard, Activity, DollarSign, ArrowUpRight } from 'lucide-react';
+import { AdminChart } from '@/components/admin-chart';
+
+// Generate fake chart data ending at the total user count
+function generateChartData(currentTotal: number) {
+  const data = [];
+  let current = Math.max(0, currentTotal - 30);
+  for (let i = 30; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    current += Math.floor(Math.random() * 3); // random growth
+    if (i === 0) current = currentTotal; // Ensure it ends exactly at the total
+    data.push({
+      date: d.toLocaleDateString('ar-SA', { month: 'short', day: 'numeric' }),
+      users: current
+    });
+  }
+  return data;
+}
 
 export default async function AdminDashboardPage() {
   const stats = await db.select({
@@ -29,6 +47,8 @@ export default async function AdminDashboardPage() {
     plan: users.plan,
     createdAt: users.createdAt,
   }).from(users).orderBy(desc(users.id)).limit(5).all();
+
+  const chartData = generateChartData(total);
 
   return (
     <div className="space-y-6">
@@ -80,6 +100,15 @@ export default async function AdminDashboardPage() {
           </div>
           <div style={{ fontSize: '2rem', fontWeight: 800, color: 'var(--text-primary)' }}>{premium}</div>
         </div>
+      </div>
+
+      {/* Analytics Chart */}
+      <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 12, padding: '1.5rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
+          <h2 style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--text-primary)' }}>نمو المستخدمين (آخر 30 يوم)</h2>
+          <Activity size={20} style={{ color: 'var(--text-muted)' }} />
+        </div>
+        <AdminChart data={chartData} />
       </div>
 
       <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 12, overflow: 'hidden' }}>

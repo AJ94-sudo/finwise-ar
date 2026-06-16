@@ -65,6 +65,24 @@ export default function AdminUsersPage() {
     }
   };
 
+  const impersonate = async (id: number) => {
+    if (!confirm('سيتم تسجيل خروجك المؤقت والدخول بحساب هذا المستخدم. هل أنت متأكد؟')) return;
+    try {
+      const res = await fetch('/api/admin/impersonate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId: id }),
+      });
+      if (res.ok) {
+        window.location.href = '/dashboard';
+      } else {
+        alert('فشل تسجيل الدخول كالمستخدم');
+      }
+    } catch (e) {
+      alert('حدث خطأ');
+    }
+  };
+
   const exportCSV = () => {
     const csv = [
       ['ID', 'Name', 'Email', 'Plan', 'Role', 'Joined Date'].join(','),
@@ -162,8 +180,11 @@ export default function AdminUsersPage() {
                   )}
                 </td>
                 <td style={{ padding: '1rem', fontSize: '0.85rem', color: 'var(--text-muted)' }}>{u.createdAt?.split(' ')[0]}</td>
-                <td style={{ padding: '1rem', textAlign: 'center' }}>
-                  <button onClick={() => deleteUser(u.id)} style={{ background: 'transparent', border: 'none', color: '#f43f5e', cursor: 'pointer', padding: '0.5rem' }} title="حذف المستخدم">
+                <td style={{ padding: '1rem', textAlign: 'center', display: 'flex', gap: '0.5rem', justifyContent: 'center' }}>
+                  <button onClick={() => impersonate(u.id)} className="btn btn-ghost btn-sm" style={{ padding: '0.25rem 0.5rem', fontSize: '0.75rem', background: 'rgba(99,102,241,0.1)', color: '#6366f1' }} title="تسجيل الدخول كـ">
+                    دخول كـ
+                  </button>
+                  <button onClick={() => deleteUser(u.id)} style={{ background: 'transparent', border: 'none', color: '#f43f5e', cursor: 'pointer', padding: '0.25rem' }} title="حذف المستخدم">
                     <Trash2 size={16}/>
                   </button>
                 </td>

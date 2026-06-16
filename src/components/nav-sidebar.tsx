@@ -30,7 +30,7 @@ const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','
 
 interface AuthUser { name: string; email: string; plan: string; planLabel: string; planColor: string; role: string; }
 
-export function NavSidebar({ isOpen, onClose }: { isOpen?: boolean, onClose?: () => void }) {
+export function NavSidebar({ isOpen, onClose, appName = 'FinWise AR' }: { isOpen?: boolean, onClose?: () => void, appName?: string }) {
   const pathname = usePathname();
   const [isDark, setIsDark] = useState(true);
   const [authUser, setAuthUser] = useState<AuthUser | null>(null);
@@ -67,7 +67,7 @@ export function NavSidebar({ isOpen, onClose }: { isOpen?: boolean, onClose?: ()
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontWeight: 700, fontSize: '0.875rem', color: 'var(--text-primary)', lineHeight: 1.2 }}>
-              FinWise AR
+              {appName}
             </div>
             <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', marginTop: 2 }}>
               المستشار المالي

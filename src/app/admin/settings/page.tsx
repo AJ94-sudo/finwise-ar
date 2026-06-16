@@ -99,6 +99,107 @@ export default function AdminSettingsPage() {
           </div>
         </div>
 
+        {/* White Label Settings */}
+        <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 12, padding: '1.5rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.5rem' }}>
+            <div style={{ width: 36, height: 36, borderRadius: 10, background: 'rgba(251,191,36,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <span style={{ fontSize: '18px' }}>🎨</span>
+            </div>
+            <h2 style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--text-primary)' }}>تخصيص المنصة (White Labeling)</h2>
+          </div>
+          
+          <div className="space-y-4">
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: '1rem', borderBottom: '1px solid var(--border)' }}>
+              <div>
+                <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--text-primary)' }}>اسم المنصة</div>
+                <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>تغيير الاسم الذي يظهر في القائمة والموقع.</div>
+              </div>
+              <input 
+                type="text" 
+                className="fw-input"
+                value={settings['app_name'] || 'FinWise AR'} 
+                onChange={e => updateSetting('app_name', e.target.value)}
+                style={{ width: '200px' }} 
+              />
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: '1rem', borderBottom: '1px solid var(--border)' }}>
+              <div>
+                <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--text-primary)' }}>اللون الأساسي (Brand Color)</div>
+                <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>سيتم تحديث لون الأزرار والعناصر مباشرة بعد تحديث الصفحة.</div>
+              </div>
+              <div style={{ display: 'flex', gap: '0.5rem' }}>
+                <input 
+                  type="color" 
+                  value={settings['brand_color'] || '#6366f1'} 
+                  onChange={e => updateSetting('brand_color', e.target.value)}
+                  style={{ width: 40, height: 40, padding: 0, border: 'none', borderRadius: 8, cursor: 'pointer' }} 
+                />
+                <input 
+                  type="text" 
+                  className="fw-input"
+                  value={settings['brand_color'] || '#6366f1'} 
+                  onChange={e => updateSetting('brand_color', e.target.value)}
+                  style={{ width: '100px' }} 
+                />
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: '1rem', borderBottom: '1px solid var(--border)' }}>
+              <div>
+                <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--text-primary)' }}>رمز العملة (Currency Symbol)</div>
+                <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>رمز العملة الافتراضي المعروض للمستخدمين.</div>
+              </div>
+              <input 
+                type="text" 
+                className="fw-input"
+                value={settings['currency_symbol'] || 'ر.س'} 
+                onChange={e => updateSetting('currency_symbol', e.target.value)}
+                style={{ width: '100px' }} 
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Plans Manager Settings */}
+        <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 12, padding: '1.5rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.5rem' }}>
+            <div style={{ width: 36, height: 36, borderRadius: 10, background: 'rgba(139,92,246,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <span style={{ fontSize: '18px' }}>💳</span>
+            </div>
+            <h2 style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--text-primary)' }}>إدارة الباقات والحدود (Plans Manager)</h2>
+          </div>
+          
+          <div className="space-y-4">
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: '1rem', borderBottom: '1px solid var(--border)' }}>
+              <div>
+                <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--text-primary)' }}>الحد الأقصى للمشاريع (باقة مجانية)</div>
+                <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>كم مشروع مسموح للمستخدم المجاني.</div>
+              </div>
+              <input 
+                type="number" 
+                className="fw-input"
+                value={settings['free_projects_limit'] || '0'} 
+                onChange={e => updateSetting('free_projects_limit', e.target.value)}
+                style={{ width: '80px' }} 
+              />
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: '1rem', borderBottom: '1px solid var(--border)' }}>
+              <div>
+                <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--text-primary)' }}>تفعيل المستشار الذكي (AI Advisor) للجميع</div>
+                <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>إذا تم الإيقاف، سيكون للمشتركين (Pro) فأعلى فقط.</div>
+              </div>
+              <input 
+                type="checkbox" 
+                checked={settings['free_ai_advisor'] !== 'false'} 
+                onChange={e => updateSetting('free_ai_advisor', e.target.checked ? 'true' : 'false')}
+                style={{ width: 40, height: 20, accentColor: '#8b5cf6', cursor: 'pointer' }} 
+              />
+            </div>
+          </div>
+        </div>
+
         {/* System Logs */}
         <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 12, padding: '1.5rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.5rem' }}>

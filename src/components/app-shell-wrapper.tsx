@@ -6,7 +6,7 @@ import { NavSidebar } from '@/components/nav-sidebar';
 import { FloatingAdvisor } from '@/components/floating-advisor';
 import { Menu, Zap } from 'lucide-react';
 
-export function AppShellWrapper({ children }: { children: React.ReactNode }) {
+export function AppShellWrapper({ children, appName = 'FinWise AR' }: { children: React.ReactNode; appName?: string }) {
   const pathname = usePathname();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   
@@ -34,7 +34,7 @@ export function AppShellWrapper({ children }: { children: React.ReactNode }) {
           }}>
             <Zap size={14} color="#fff" strokeWidth={2.5} />
           </div>
-          <div style={{ fontWeight: 700, fontSize: '1rem' }}>FinWise AR</div>
+          <div style={{ fontWeight: 700, fontSize: '1rem' }}>{appName}</div>
         </div>
         <button className="mobile-header-btn" onClick={() => setSidebarOpen(true)}>
           <Menu size={20} />
@@ -46,7 +46,7 @@ export function AppShellWrapper({ children }: { children: React.ReactNode }) {
         onClick={() => setSidebarOpen(false)}
       />
 
-      <NavSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+      <NavSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} appName={appName} />
       
       <main className="main-scroll relative">
         {children}
