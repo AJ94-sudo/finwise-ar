@@ -61,53 +61,40 @@ export async function POST(req: Request) {
 4. استخدم إيموجيز بشكل خفيف (مثل 💡, 📊, ⚠️, 💰).
 5. يجب أن يكون الرد قصيراً ومباشراً قدر الإمكان (حوالي 3-5 أسطر).`;
 
-    // Call Gemini
+    // Try models sequentially
+    const modelsToTry = [
+      'gemini-1.5-flash',
+      'gemini-1.5-pro',
+      'gemini-2.0-flash-exp',
+    ];
+
     const genAI = new GoogleGenerativeAI(apiKey);
-    const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash-latest' });
-
-    const chat = model.startChat({
-      history: [
-        {
-          role: 'user',
-          parts: [{ text: systemPrompt }],
-        },
-        {
-          role: 'model',
-          parts: [{ text: 'علم، سألتزم بهذه البيانات والقواعد في تقديم الاستشارات المالية.' }],
-        },
-      ],
-    });
-
     let result;
-    try {
-      result = await chat.sendMessage(message);
-    } catch (modelError: any) {
-      console.warn('Gemini 1.5 failed, attempting auto-discovery:', modelError);
-      
-      // Auto-discover models
-      const fetchRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`);
-      const data = await fetchRes.json();
-      
-      let fallbackModelName = 'gemini-1.5-flash';
-      if (data && data.models) {
-        const validModel = data.models.find((m: any) => 
-          m.name.includes('gemini') && 
-          m.supportedGenerationMethods.includes('generateContent')
-        );
-        if (validModel) {
-          fallbackModelName = validModel.name.replace('models/', '');
-        }
-      }
+    let lastError;
 
-      console.log('Using discovered model:', fallbackModelName);
-      const fallbackModel = genAI.getGenerativeModel({ model: fallbackModelName });
-      const fallbackChat = fallbackModel.startChat({
-        history: [
-          { role: 'user', parts: [{ text: systemPrompt }] },
-          { role: 'model', parts: [{ text: 'علم، سألتزم بهذه البيانات.' }] },
-        ],
+    for (const modelName of modelsToTry) {
+      try {
+        console.log('Trying model:', modelName);
+        const model = genAI.getGenerativeModel({ model: modelName });
+        const chat = model.startChat({
+          history: [
+            { role: 'user', parts: [{ text: systemPrompt }] },
+            { role: 'model', parts: [{ text: 'علم، سألتزم بهذه البيانات والقواعد في تقديم الاستشارات المالية.' }] },
+          ],
+        });
+        result = await chat.sendMessage(message);
+        break; // Success!
+      } catch (error) {
+        console.warn(`Model ${modelName} failed:`, String(error));
+        lastError = error;
+      }
+    }
+
+    if (!result) {
+      // If all models fail, return a friendly message instead of a crash
+      return NextResponse.json({ 
+        reply: 'عذراً، الخوادم تواجه ضغطاً عالياً حالياً. يرجى المحاولة مرة أخرى بعد قليل. ⏳' 
       });
-      result = await fallbackChat.sendMessage(message);
     }
 
     const reply = result.response.text();
