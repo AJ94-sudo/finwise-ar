@@ -109,8 +109,8 @@ export async function POST(req: any) {
       category, categoryType: categoryType || 'expense',
       allocated: Number(allocated) || 0,
       spent: Number(spent) || 0,
-    }).returning().get();
-    return NextResponse.json(result, { status: 201 });
+    }).returning();
+    return NextResponse.json(result[0], { status: 201 });
   } catch (e) {
     return NextResponse.json({ error: 'فشل الإضافة' }, { status: 500 });
   }
@@ -125,8 +125,8 @@ export async function PUT(req: any) {
     const result = await db.update(budgetAllocations)
       .set({ category, categoryType, allocated: Number(allocated), spent: Number(spent) })
       .where(and(eq(budgetAllocations.id, Number(id)), eq(budgetAllocations.userId, userId)))
-      .returning().get();
-    return NextResponse.json(result);
+      .returning();
+    return NextResponse.json(result[0]);
   } catch (e) {
     return NextResponse.json({ error: 'فشل التعديل' }, { status: 500 });
   }

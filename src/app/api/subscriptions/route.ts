@@ -43,9 +43,9 @@ export async function POST(req: Request) {
       category: body.category || 'entertainment',
       nextDueDate: body.nextDueDate || null,
       isActive: body.isActive !== false,
-    }).returning().get();
+    }).returning();
 
-    return NextResponse.json(result);
+    return NextResponse.json(result[0]);
   } catch (error) {
     return NextResponse.json({ error: String(error) }, { status: 500 });
   }

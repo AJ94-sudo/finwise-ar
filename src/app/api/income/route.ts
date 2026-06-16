@@ -87,15 +87,18 @@ export async function POST(req: any) {
       userId,
       name,
       baseSalary: finalSalary,
+      userId,
+      name,
+      baseSalary: finalSalary,
       bonusMonth: bonusMonth ? Number(bonusMonth) : null,
       bonusPct:   bonusPct   ? Number(bonusPct)   : 0,
       isTeacher:  Boolean(isTeacher),
       teacherGrade: teacherGrade ? String(teacherGrade) as unknown as number : null,
       teacherStep:  teacherStep  ? Number(teacherStep)  : null,
       allowances:   allowances   ? Number(allowances)   : 0,
-    }).returning().get();
+    }).returning();
 
-    return NextResponse.json(enrichSource(result), { status: 201 });
+    return NextResponse.json(enrichSource(result[0]), { status: 201 });
   } catch (e) {
     return NextResponse.json({ error: 'فشل الإضافة', detail: String(e) }, { status: 500 });
   }
@@ -127,9 +130,9 @@ export async function PUT(req: any) {
       teacherGrade: teacherGrade ? String(teacherGrade) as unknown as number : null,
       teacherStep:  teacherStep  ? Number(teacherStep)  : null,
       allowances:   allowances   ? Number(allowances)   : 0,
-    }).where(and(eq(incomeSources.id, Number(id)), eq(incomeSources.userId, userId))).returning().get();
+    }).where(and(eq(incomeSources.id, Number(id)), eq(incomeSources.userId, userId))).returning();
 
-    return NextResponse.json(enrichSource(result));
+    return NextResponse.json(enrichSource(result[0]));
   } catch (e) {
     return NextResponse.json({ error: 'فشل التعديل' }, { status: 500 });
   }

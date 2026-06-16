@@ -75,10 +75,11 @@ export async function POST(req: any) {
       description: description || null,
       owner: owner || null,
       color: color || '#6366f1',
-    }).returning().get();
-    return NextResponse.json(result, { status: 201 });
-  } catch (e) {
-    return NextResponse.json({ error: 'فشل الإضافة' }, { status: 500 });
+    }).returning();
+    return NextResponse.json(result[0], { status: 201 });
+  } catch (e: any) {
+    console.error('PROJECTS POST ERROR:', e);
+    return NextResponse.json({ error: 'فشل الإضافة', details: String(e) }, { status: 500 });
   }
 }
 
@@ -100,8 +101,8 @@ export async function PUT(req: any) {
     if (owner !== undefined) fields.owner = owner || null;
     if (color !== undefined) fields.color = color;
 
-    const result = await db.update(projectsFunds).set(fields).where(and(eq(projectsFunds.id, Number(id)), eq(projectsFunds.userId, userId))).returning().get();
-    return NextResponse.json(result);
+    const result = await db.update(projectsFunds).set(fields).where(and(eq(projectsFunds.id, Number(id)), eq(projectsFunds.userId, userId))).returning();
+    return NextResponse.json(result[0]);
   } catch (e: any) {
     console.error('PROJECTS PUT ERROR:', e);
     return NextResponse.json({ error: 'فشل التعديل', details: String(e) }, { status: 500 });

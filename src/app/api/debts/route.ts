@@ -85,9 +85,9 @@ export async function POST(req: any) {
       creditLimit: creditLimit ? Number(creditLimit) : null,
       currentBalance: currentBalance ? Number(currentBalance) : 0,
       dueDay: dueDay ? Number(dueDay) : null,
-    }).returning().get();
+    }).returning();
 
-    return NextResponse.json(result, { status: 201 });
+    return NextResponse.json(result[0], { status: 201 });
   } catch (e) {
     return NextResponse.json({ error: 'فشل الإضافة' }, { status: 500 });
   }
@@ -110,8 +110,8 @@ export async function PUT(req: any) {
     const result = await db.update(debts)
       .set(fields)
       .where(and(eq(debts.id, Number(id)), eq(debts.userId, userId)))
-      .returning().get();
-    return NextResponse.json(result);
+      .returning();
+    return NextResponse.json(result[0]);
   } catch (e) {
     return NextResponse.json({ error: 'فشل التعديل' }, { status: 500 });
   }

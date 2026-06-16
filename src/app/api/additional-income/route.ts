@@ -67,7 +67,7 @@ export async function POST(req: any) {
       amount: Number(amount),
       frequency: frequency ?? 'monthly',
       notes: notes ?? null,
-    }).returning().get();
+    }).returning();
     return NextResponse.json(enrichItem(result), { status: 201 });
   } catch (e) {
     return NextResponse.json({ error: 'فشل الإضافة', detail: String(e) }, { status: 500 });
@@ -85,7 +85,7 @@ export async function PUT(req: any) {
       frequency: frequency ?? 'monthly',
       notes: notes ?? null,
       isActive: Boolean(isActive !== false),
-    }).where(and(eq(additionalIncome.id, Number(id)), eq(additionalIncome.userId, userId))).returning().get();
+    }).where(and(eq(additionalIncome.id, Number(id)), eq(additionalIncome.userId, userId))).returning();
     return NextResponse.json(enrichItem(result));
   } catch (e) {
     return NextResponse.json({ error: 'فشل التعديل' }, { status: 500 });

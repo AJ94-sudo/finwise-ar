@@ -33,7 +33,7 @@ export async function POST(req: NextRequest) {
       passwordHash,
       plan: 'free',
       trialEndsAt,
-    }).returning().get();
+    }).returning();
 
     // Create JWT
     const token = await signToken({ userId: result.id, email: result.email, plan: result.plan });
