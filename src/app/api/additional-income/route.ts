@@ -31,7 +31,6 @@ const TYPE_LABELS: Record<string, string> = {
 };
 
 function enrichItem(item: typeof additionalIncome.$inferSelect) {
-  // تحويل إلى مبلغ شهري موحَّد
   const monthlyAmount = item.frequency === 'annual'
     ? Math.round((item.amount / 12) * 100) / 100
     : item.amount;
@@ -68,7 +67,7 @@ export async function POST(req: any) {
       frequency: frequency ?? 'monthly',
       notes: notes ?? null,
     }).returning();
-    return NextResponse.json(enrichItem(result), { status: 201 });
+    return NextResponse.json(enrichItem(result[0]), { status: 201 });
   } catch (e) {
     return NextResponse.json({ error: 'فشل الإضافة', detail: String(e) }, { status: 500 });
   }
@@ -86,8 +85,8 @@ export async function PUT(req: any) {
       notes: notes ?? null,
       isActive: Boolean(isActive !== false),
     }).where(and(eq(additionalIncome.id, Number(id)), eq(additionalIncome.userId, userId))).returning();
-    return NextResponse.json(enrichItem(result));
-  } catch (e) {
+    return NextResponse.json(enrichItem(result[0]));
+  } catch (e: any) {
     return NextResponse.json({ error: 'فشل التعديل' }, { status: 500 });
   }
 }

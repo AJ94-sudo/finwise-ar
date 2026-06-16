@@ -36,10 +36,10 @@ export async function POST(req: NextRequest) {
     }).returning();
 
     // Create JWT
-    const token = await signToken({ userId: result.id, email: result.email, plan: result.plan });
+    const token = await signToken({ userId: result[0].id, email: result[0].email, plan: result[0].plan });
 
     const res = NextResponse.json({
-      user: { id: result.id, email: result.email, name: result.name, plan: result.plan, trialEndsAt, planLabel: PLAN_LABELS['pro'].ar },
+      user: { id: result[0].id, email: result[0].email, name: result[0].name, plan: result[0].plan, trialEndsAt, planLabel: PLAN_LABELS['pro'].ar },
       message: 'تم إنشاء الحساب بنجاح! تجربة مجانية 14 يوماً',
     });
 
